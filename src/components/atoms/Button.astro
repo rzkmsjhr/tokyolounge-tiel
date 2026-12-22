@@ -1,6 +1,6 @@
 ---
 /**
- * Atom: a call-to-action link styled as a button.
+ * Atom: a call-to-action link styled as a button. Without `href` it is a real <button>.
  *
  * Variants:
  *  - primary        dark fill, for light backgrounds (the default)
@@ -48,13 +48,16 @@ export const buttonVariants = cva('items-center justify-center transition-colors
 
 export type ButtonVariant = NonNullable<VariantProps<typeof buttonVariants>['variant']>;
 
-interface Props extends Omit<HTMLAttributes<'a'>, 'href'>, VariantProps<typeof buttonVariants> {
-  href: string;
+interface Props extends Omit<HTMLAttributes<'a'>, 'href' | 'type'>, VariantProps<typeof buttonVariants> {
+  href?: string;
+  /** For a <button>. */
+  type?: 'button' | 'submit';
 }
 
-const { href, variant, size, block, class: className, ...rest } = Astro.props;
+const { href, type = 'button', variant, size, block, class: className, ...rest } = Astro.props;
+const Tag = href ? 'a' : 'button';
 ---
 
-<a href={href} class={cn(buttonVariants({ variant, size, block }), className)} {...rest}>
+<Tag href={href} type={href ? undefined : type} class={cn(buttonVariants({ variant, size, block }), className)} {...rest}>
   <slot />
-</a>
+</Tag>

@@ -1,0 +1,144 @@
+---
+/**
+ * The contact form. The first question decides which fields follow: a gift card needs an
+ * amount and a text for the card.
+ *
+ * TODO: the form is not connected yet. It checks the fields and then says that nothing was
+ * sent. To connect it, replace the end of the submit handler with a request to a form
+ * endpoint (docs/SECURITY.md) and show a real confirmation. The live site is static, so that
+ * endpoint needs a Worker or an outside form service.
+ */
+import Button from '../atoms/Button.astro';
+import Field from '../atoms/Field.astro';
+import Heading from '../atoms/Heading.astro';
+import RiseText from '../atoms/RiseText.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+
+interface Props {
+  heading: string;
+  description?: string;
+  giftNote?: string;
+  buttonLabel?: string;
+}
+
+const { heading, description, giftNote, buttonLabel } = Astro.props;
+const settings = await getSiteSettings();
+const phone = settings?.contactPhone ?? '';
+const email = settings?.contactEmail ?? '';
+const link = 'font-bold whitespace-nowrap underline underline-offset-4 hover:decoration-2';
+
+const topics = [
+  { value: 'vraag', label: 'Vraag of opmerking' },
+  { value: 'cadeaubon', label: 'Cadeaubon' },
+  { value: 'groep', label: 'Reservering voor een groep' },
+];
+---
+
+<Section id="contact" tone="blossom" scallop>
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-5">
+      <Heading><RiseText text={heading} /></Heading>
+      {description && <Text size="lead" tone="default" class="mt-5 max-w-[38ch]" data-serve>{description}</Text>}
+      <Text tone="default" class="mt-6">
+        Liever bellen? <a href={`tel:${phone.replace(/\D/g, '')}`} class={link}>{phone}</a>. {settings?.phoneNote}
+      </Text>
+    </div>
+
+    {/* method="dialog" outside a dialog does nothing, so without JavaScript no personal details end up in the address bar. */}
+    <form method="dialog" class="flex flex-col gap-5 bg-neutral-50 p-5 sm:p-8 lg:col-span-7" data-contact>
+      <Field id="onderwerp" label="Waar gaat het over?" as="select" options={topics} />
+
+      <fieldset class="flex flex-col gap-5 bg-tamago-200 p-4 sm:p-5" data-only="cadeaubon" hidden disabled>
+        <legend class="sr-only">Cadeaubon</legend>
+        {giftNote && <Text tone="default" class="font-bold">{giftNote}</Text>}
+        <Field id="bedrag" label="Bedrag in hele euro's" inputmode="numeric" autocomplete="off" pattern="[1-9][0-9]{0,3}" maxlength={4} required error="Vul een bedrag in, bijvoorbeeld 50." />
+        <Field id="bontekst" label="Tekst op de bon" as="textarea" rows={2} maxlength={200} />
+      </fieldset>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <Field id="naam" label="Naam" autocomplete="name" maxlength={100} required error="Vul uw naam in." />
+        <Field id="email" label="E-mail" type="email" autocomplete="email" maxlength={200} required error="Vul een e-mailadres in, zoals naam@voorbeeld.nl." />
+      </div>
+      <Field id="bericht" label="Uw vraag of opmerking" as="textarea" rows={5} maxlength={2000} required error="Vul uw vraag of opmerking in." />
+
+      <Button type="submit" size="lg" class="self-start">{buttonLabel || 'Versturen'}</Button>
+      <p class="border-2 border-neutral-950 bg-tamago-200 p-4 font-bold" tabindex="-1" data-result hidden>
+        Uw bericht is niet verstuurd, want dit formulier werkt nog niet. Mail ons op <a href={`mailto:${email}`} class={link}>{email}</a> of bel <a href={`tel:${phone.replace(/\D/g, '')}`} class={link}>{phone}</a>.
+      </p>
+      <p class="sr-only" aria-live="polite" data-announce></p>
+    </form>
+  </div>
+</Section>
+
+<script>
+  type Control = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+  const form = document.querySelector<HTMLFormElement>('[data-contact]');
+
+  if (form) {
+    const topic = form.querySelector<HTMLSelectElement>('#onderwerp')!;
+    const message = form.querySelector<HTMLTextAreaElement>('#bericht')!;
+    const result = form.querySelector<HTMLElement>('[data-result]')!;
+    const announcer = form.querySelector<HTMLElement>('[data-announce]')!;
+    const controls = [...form.querySelectorAll<Control>('input, textarea, select')];
+    const errorOf = (control: Control) => document.getElementById(control.dataset.error ?? '');
+
+    const applyTopic = () => {
+      for (const group of form.querySelectorAll<HTMLFieldSetElement>('[data-only]')) {
+        group.hidden = group.disabled = group.dataset.only !== topic.value;
+      }
+      // A gift card request says enough without a message.
+      message.required = topic.value !== 'cadeaubon';
+      message.closest('[data-field]')!.querySelector<HTMLElement>('[data-optional]')!.hidden = message.required;
+      sync(message);
+    };
+
+    /** The error is a visual state (:user-invalid), so tell screen readers about it here. */
+    const sync = (control: Control) => {
+      const invalid = control.matches(':user-invalid');
+      control.setAttribute('aria-invalid', String(invalid));
+      const described = [`${control.id}-hint`, invalid && control.dataset.error].filter((id) => id && document.getElementById(id));
+      if (described.length) control.setAttribute('aria-describedby', described.join(' '));
+      else control.removeAttribute('aria-describedby');
+      return invalid;
+    };
+
+    for (const control of controls) {
+      sync(control);
+      control.addEventListener('input', () => {
+        result.hidden = true;
+        sync(control);
+      });
+      control.addEventListener('blur', () => {
+        const invalid = sync(control);
+        // Wait until the screen reader has read the field that gets focus next.
+        setTimeout(() => (announcer.textContent = invalid ? (errorOf(control)?.textContent ?? '') : ''), 500);
+      });
+      // Our own error text is on the page, so the browser's bubble is not needed.
+      control.addEventListener('invalid', (event) => {
+        event.preventDefault();
+        if (form.querySelector(':invalid:not(fieldset)') === control) control.focus();
+        requestAnimationFrame(() => sync(control));
+      });
+    }
+
+    topic.addEventListener('change', applyTopic);
+    // The browser can restore an earlier choice when the visitor comes back.
+    applyTopic();
+
+    // Buttons elsewhere on the page can choose the topic, like "Cadeaubon aanvragen".
+    document.addEventListener('click', (event) => {
+      const wanted = (event.target as Element).closest<HTMLElement>('[data-topic]')?.dataset.topic;
+      if (!wanted) return;
+      topic.value = wanted;
+      applyTopic();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      result.hidden = false;
+      result.focus();
+    });
+  }
+</script>

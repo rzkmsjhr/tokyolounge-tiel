@@ -1,0 +1,127 @@
+---
+/**
+ * A look around the restaurant. Square and round photos fill a grid, and each view pans
+ * into place while scrolling, like someone looking around. A click opens the photo large.
+ */
+import { getImage } from 'astro:assets';
+import Heading from '../atoms/Heading.astro';
+import Photo from '../atoms/Photo.astro';
+import RiseText from '../atoms/RiseText.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import { cn } from '../../lib/cn';
+import { findPhoto } from '../../lib/photos';
+
+interface Props {
+  heading: string;
+  description?: string;
+  items?: readonly { photo?: string | null; photoAlt: string }[];
+}
+
+const { heading, description, items = [] } = Astro.props;
+
+const shapes = {
+  big: { class: 'col-span-2 row-span-2 aspect-[4/3] lg:aspect-square', sizes: '(min-width: 1024px) 600px, 92vw' },
+  tall: { class: 'row-span-2', sizes: '(min-width: 1024px) 300px, 46vw' },
+  round: { class: 'aspect-square rounded-full', sizes: '(min-width: 1024px) 300px, 46vw' },
+};
+/** Eight photos fill the grid without a gap, on phones and on large screens. */
+const pattern = ['big', 'tall', 'round', 'round', 'tall', 'round', 'big', 'round'] as const;
+
+const photos = await Promise.all(
+  items.flatMap((item) => {
+    const image = findPhoto(item.photo);
+    if (!image) return [];
+    return getImage({ src: image, width: Math.min(image.width, 1600), format: 'webp' }).then((large) => ({ ...item, large }));
+  })
+);
+const round = 'grid size-12 cursor-pointer place-items-center rounded-full border-2 border-neutral-50 hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-300';
+---
+
+<Section id="impressie" scallop class="overflow-x-clip">
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+    <Heading class="lg:col-span-7"><RiseText text={heading} /></Heading>
+    {description && <Text size="lead" class="lg:col-span-5" data-serve>{description}</Text>}
+  </div>
+
+  <ul class="mt-12 grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:mt-16 lg:grid-cols-4" data-gallery>
+    {photos.map(({ photo, photoAlt, large }, i) => {
+      const shape = shapes[pattern[i % pattern.length]!];
+      return (
+        <li class={cn('relative overflow-clip', shape.class)} data-look style={`--side:${i % 2 ? 1 : -1}`}>
+          <button
+            type="button"
+            class="absolute inset-0 size-full cursor-pointer rounded-[inherit] focus-visible:-outline-offset-8"
+            data-large={large.src}
+            data-width={large.attributes.width}
+            data-height={large.attributes.height}
+          >
+            <span class="sr-only">Vergroot foto: </span>
+            <Photo src={photo} alt={photoAlt} sizes={shape.sizes} class="absolute inset-0 size-full object-cover transition-[scale] duration-300 hover:scale-105 active:scale-100" />
+          </button>
+        </li>
+      );
+    })}
+  </ul>
+</Section>
+
+<dialog
+  id="foto"
+  closedby="any"
+  aria-label="Foto's van het restaurant"
+  class="m-auto max-h-none w-[min(80rem,calc(100vw-1.5rem))] max-w-none overscroll-contain bg-neutral-950 text-neutral-50 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-neutral-950/85"
+>
+  <img alt="" class="mx-auto h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full object-contain" />
+  <div class="flex items-center gap-3 p-3 sm:p-4">
+    <p class="min-w-0 flex-1 text-sm font-bold sm:text-base" aria-live="polite" data-caption></p>
+    <button type="button" class={round} aria-label="Vorige foto" data-step="-1">
+      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button type="button" class={round} aria-label="Volgende foto" data-step="1">
+      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    </button>
+    <button type="button" class={round} aria-label="Sluiten" data-close>
+      <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+</dialog>
+
+<script>
+  import { closeOnOutsideClick } from '../../lib/dialog';
+
+  const dialog = document.querySelector<HTMLDialogElement>('#foto');
+  const photos = [...document.querySelectorAll<HTMLButtonElement>('[data-gallery] button')];
+
+  if (dialog && photos.length) {
+    const image = dialog.querySelector('img')!;
+    const caption = dialog.querySelector('[data-caption]')!;
+    let current = 0;
+
+    const show = (index: number) => {
+      current = (index + photos.length) % photos.length;
+      const { large = '', width, height } = photos[current]!.dataset;
+      image.width = Number(width);
+      image.height = Number(height);
+      image.src = large;
+      caption.textContent = `${current + 1} van ${photos.length}: ${photos[current]!.querySelector('img')!.alt}`;
+    };
+
+    photos.forEach((photo, index) =>
+      photo.addEventListener('click', () => {
+        show(index);
+        dialog.showModal();
+      })
+    );
+    dialog.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLElement>('button');
+      if (button?.dataset.step) show(current + Number(button.dataset.step));
+      else if (button) dialog.close();
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    });
+    dialog.addEventListener('close', () => photos[current]!.focus({ preventScroll: true }));
+    closeOnOutsideClick(dialog);
+  }
+</script>

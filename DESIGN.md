@@ -10,12 +10,12 @@ Playful Japanese poster-pop for an all you can eat sushi & grill restaurant in T
 
 Dial: ENERGY 3 / RHYTHM 3 / MOTION 3
 
-- **Motif: the round.** Guests order in rounds ("rondjes"), so the circle carries the design: maki as the letter O, plates as prices, 160 maki as seats, scalloped section edges. Panels stay square.
+- **Motif: the round.** Guests order in rounds ("rondjes"), so the circle carries the design: maki as the letter O, plates as prices, a maki per guest, round gallery photos, scalloped section edges. Panels stay square.
 - **Color:** red and nori come from the logo, blossom from the cherry tree in the restaurant, tamago (egg yellow) is the accent for booking and "open now".
 - **Type:** Dela Gothic One is a Japanese poster face that also has the kanji. Zen Kaku Gothic New is its plain partner for text.
-- **Motion:** the hero letters and its sushi move once on arrival. The strip of dish names glides by on its own, slowly and without end, and has a pause button. Everything else follows the scrollbar. All motion is off with reduced motion.
+- **Motion:** the hero letters and its sushi move once on arrival. The strip of dish names glides by on its own, slowly and without end. Everything else follows the scrollbar. All motion is off with reduced motion.
 - **Finish in view:** every scroll effect ends while its element is still fully visible, then rests. Time it to the `contain` range with `--in-view` or `--covered`, which leave out the header and the phone's action bar. A menu panel that sticks follows its `data-dwell` spacer (`--scene`) instead.
-- **One effect per section:** headings rise word by word, menu names letter by letter. Skewers turn, price plates roll in, the restaurant photo opens from a circle while petals fall, seats fill up, sushi drops into the takeaway box, opening hours slide in and "Gesloten" stamps down, and sushi rolls into the O's of the closing words. Give a new section its own effect that shows what it is about, not a general fade.
+- **One effect per section:** headings rise word by word, menu names letter by letter. Skewers turn, price plates roll in, the restaurant photo opens from a circle while petals fall, the ribbon and bow are tied on the gift card, gallery photos pan into place, seats fill up, sushi drops into the takeaway box, opening hours slide in and "Gesloten" stamps down, and sushi rolls into the O's of the closing words. Give a new section its own effect that shows what it is about, not a general fade.
 - **Durations:** write `var(--by-scroll)` as the duration of a scroll animation, never `auto`. With `auto` the CSS minifier breaks the effect, in production only.
 - **Food scenes:** each dish photo has one appetite moment, driven by the scroll: sauce pours over the dragon roll, chopsticks lift the salmon nigiri, tobiko rains on the rolls, steam rises from the wok. The purpose is appetite, so the photos get the richest movement and buttons get none. On large screens a menu panel waits half a screen until its scene is done.
 - **Ending:** the footer answers the hero, with the same red and one huge word whose O's are sushi ("Tot zo!"). The words come from the CMS and always fill the container width, so keep them short and with an O. It holds the booking buttons, so the section above it does not repeat them.
@@ -135,13 +135,14 @@ src/components/
 
 | Atom | Purpose |
 |---|---|
-| `Button` | CTA link. Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `accent` (booking only), `link`. Sizes: `sm`, `md`, `lg`. `block` gives full width. |
+| `Button` | CTA link, or a real `<button>` without `href` (`type="submit"` in a form). Variants: `primary`, `secondary`, `inverse`, `inverse-muted`, `brand`, `accent` (booking only), `link`. Sizes: `sm`, `md`, `lg`. `block` gives full width. |
 | `Heading` | `as` (any element, default `h2`) × `size` (see type scale) × `tone` (`default`, `inverse`, `inherit`). |
 | `Text` | Body copy. `as` (any element, default `p`) × `size` × `tone`. |
 | `Eyebrow` | Uppercase kicker above a heading. Always a `<p>`. |
 | `Badge` | `tag`, `label`, `status` (with dot), `brand`. |
 | `StatusDot` | Decorative status dot (`success`, `warning`, `danger`), optional ring. |
 | `LogoMark` | The Tokyo Lounge logo as inline SVG, traced from a small file. Dark surfaces only. |
+| `Field` | Form field (`input`, `textarea`, `select`) with label, hint, and error text. The error shows after the visitor leaves the field or tries to send. |
 | `Photo` | Responsive photo from `src/assets/images`, by the path the CMS stores. `priority` for the one above the fold. |
 | `RiseText` | Text that rises from behind its own line while scrolling into view, `by="word"` (default) or `by="letter"` for one short word. Goes inside a `Heading`. |
 | `SushiArt` | The food drawings (`maki-zalm`, `california`, `nigiri`, `yakitori`…). Always decorative. |
@@ -163,7 +164,7 @@ src/components/
 | `PostCard` | Blog teaser, the whole card is one link. `featured` for the wide version, `as` for the heading level. |
 | `PostMeta` | Date · reading time · author line. |
 
-Organisms: `Header`, `Footer` (closing words, logo, page links, contact), `BookingActions` (the two main buttons, links from the CMS), `ReservationDialog` (Hisight calendar), `MobileActionBar`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
+Organisms: `Header`, `Footer` (closing words, logo, page links, contact), `BookingActions` (the two main buttons, links from the CMS), `ReservationDialog` (Hisight calendar. Hisight can't preselect the number of guests, so a link with `data-party` shows which number to choose), `MobileActionBar`, `AiAssistantBar`, `SeoHead`, `Analytics`, and `BlogIndex` (category filters, featured post, and post grid for `/blog/` and its category pages).
 
 ### Typography: `Heading`, `Text`, `Eyebrow`
 

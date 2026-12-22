@@ -13,12 +13,20 @@
       "href": "/#restaurant"
     },
     {
+      "label": "Impressie",
+      "href": "/#impressie"
+    },
+    {
       "label": "Groepen",
       "href": "/#groepen"
     },
     {
       "label": "Openingstijden",
       "href": "/#openingstijden"
+    },
+    {
+      "label": "Contact",
+      "href": "/#contact"
     }
   ],
   "reserveLabel": "Reserveren",

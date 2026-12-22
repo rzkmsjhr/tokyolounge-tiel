@@ -1,0 +1,40 @@
+---
+/**
+ * Atom: a form field with its label, hint and error text. The error shows once the visitor
+ * has left the field or tried to send the form (:user-invalid, in global.css). The form's
+ * script links it to the field for screen readers through data-error.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import { cn } from '../../lib/cn';
+
+interface Props extends Omit<HTMLAttributes<'input'>, 'id'> {
+  id: string;
+  label: string;
+  as?: 'input' | 'textarea' | 'select';
+  /** For a select. */
+  options?: readonly { value: string; label: string }[];
+  hint?: string;
+  error?: string;
+  rows?: number;
+}
+
+const { id, label, as: Control = 'input', options = [], hint, error, required, class: className, ...rest } = Astro.props;
+---
+
+<div class={cn('flex flex-col', className)} data-field>
+  <label for={id} class="font-black">
+    {label}{' '}
+    <span class="font-medium" data-optional hidden={!!required || Control === 'select'}>(niet verplicht)</span>
+  </label>
+  {hint && <p id={`${id}-hint`} class="text-sm text-neutral-700">{hint}</p>}
+  <Control
+    id={id}
+    name={id}
+    required={required}
+    aria-describedby={hint && `${id}-hint`}
+    data-error={error && `${id}-error`}
+    class="mt-1.5 min-h-12 w-full border-2 border-neutral-950 bg-white px-3 py-2.5 text-lg text-neutral-950"
+    {...rest}
+  >{options.map((option) => <option value={option.value}>{option.label}</option>)}</Control>
+  {error && <p id={`${id}-error`} class="mt-1.5 font-bold text-danger-800" data-error-text>{error}</p>}
+</div>

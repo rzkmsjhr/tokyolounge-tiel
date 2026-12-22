@@ -9,9 +9,12 @@ export type PageSection = {
     | 'ticker'
     | 'menuPanels'
     | 'prices'
+    | 'giftCard'
     | 'restaurant'
+    | 'gallery'
     | 'groups'
     | 'takeaway'
+    | 'contact'
     | 'visit'
     | 'richText';
   value: Record<string, any>;

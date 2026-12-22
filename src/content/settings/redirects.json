@@ -22,12 +22,12 @@
     },
     {
       "from": "/impressies",
-      "to": "/#restaurant",
+      "to": "/#impressie",
       "permanent": true
     },
     {
       "from": "/contact",
-      "to": "/#openingstijden",
+      "to": "/#contact",
       "permanent": true
     }
   ]

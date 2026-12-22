@@ -17,7 +17,7 @@ const links = navigation?.links ?? [];
     <div class="flex h-18 items-center justify-between gap-4 sm:h-20">
       <Brand name={siteSettings?.agencyName || 'Tokyo Lounge'} href="/" />
 
-      <nav aria-label="Hoofdmenu" class="hidden items-center gap-1 lg:flex">
+      <nav aria-label="Hoofdmenu" class="hidden items-center gap-1 xl:flex">
         {links.map((link) => (
           <a href={link.href} class="flex min-h-11 items-center px-3 font-bold decoration-tamago-400 decoration-4 underline-offset-8 hover:underline">
             {link.label}
@@ -33,7 +33,7 @@ const links = navigation?.links ?? [];
         <button
           type="button"
           popovertarget="mobiel-menu"
-          class="min-h-11 rounded-full border-2 border-neutral-50 px-5 font-black hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-200 lg:hidden"
+          class="min-h-11 rounded-full border-2 border-neutral-50 px-5 font-black hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-200 xl:hidden"
         >
           Menu
         </button>

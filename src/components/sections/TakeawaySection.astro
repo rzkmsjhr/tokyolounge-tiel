@@ -27,7 +27,8 @@ const order: { name: SushiName; left: string; size: string }[] = [
       {description && <Text size="lead" tone="inverse" class="mt-5 max-w-[40ch]" data-serve>{description}</Text>}
       <BookingActions show="order" size="lg" orderVariant="inverse" class="mt-8" />
     </div>
-    <div class="shrink-0" data-settle style="--settle-from:-14deg">
+    {/* Above the scallops of the section before it, so falling sushi passes in front of them. */}
+    <div class="relative z-20 shrink-0" data-settle style="--settle-from:-14deg">
       <div class="relative size-60 rotate-6 lg:size-88" data-box>
         <SushiArt name="afhaaldoos" class="size-full" />
         {/* Clipped at the front edge of the box, so each piece disappears into it. */}

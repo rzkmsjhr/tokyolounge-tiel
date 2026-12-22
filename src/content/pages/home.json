@@ -123,6 +123,15 @@
       }
     },
     {
+      "discriminant": "giftCard",
+      "value": {
+        "heading": "Geef een avond sushi cadeau.",
+        "description": "U kiest zelf het bedrag en haalt de cadeaubon op in ons restaurant in Tiel. Zo bezorgt u iemand een geweldige avond.",
+        "note": "Wij accepteren alleen cadeaubonnen van Tokyo Lounge.",
+        "buttonLabel": "Cadeaubon aanvragen"
+      }
+    },
+    {
       "discriminant": "restaurant",
       "value": {
         "heading": "Eten onder de kersenbloesem",
@@ -133,6 +142,47 @@
         "detailPhotoAlt": "Ronde gouden spiegel met daarin de gedekte tafels en rieten lampen",
         "thirdPhoto": "src/assets/images/kyoto.jpg",
         "thirdPhotoAlt": "Lange tafel met rode bank onder een muurfoto van een oude Japanse straat"
+      }
+    },
+    {
+      "discriminant": "gallery",
+      "value": {
+        "heading": "Kijk alvast even binnen.",
+        "description": "Een voorproefje van ons sfeervolle restaurant.",
+        "items": [
+          {
+            "photo": "src/assets/images/bar.jpg",
+            "photoAlt": "Houten bar met planten, bloemen en een gelukskat"
+          },
+          {
+            "photo": "src/assets/images/bloesem-ingang.jpg",
+            "photoAlt": "Bloesemboom bij de ingang, met het logo van Tokyo Lounge op de muur"
+          },
+          {
+            "photo": "src/assets/images/tafel.jpg",
+            "photoAlt": "Tafel vol sushi, rolls en bijgerechten rond een rode kaars"
+          },
+          {
+            "photo": "src/assets/images/wandlampen.jpg",
+            "photoAlt": "Ronde tafels bij een lichte muur met lantaarns"
+          },
+          {
+            "photo": "src/assets/images/houten-dak.jpg",
+            "photoAlt": "Zithoek onder een open dak van houten balken"
+          },
+          {
+            "photo": "src/assets/images/groene-banken.jpg",
+            "photoAlt": "Groene zitbanken langs een gestreepte muur"
+          },
+          {
+            "photo": "src/assets/images/lange-tafel.jpg",
+            "photoAlt": "Lange gedekte tafel onder een rij rieten lampen"
+          },
+          {
+            "photo": "src/assets/images/halfronde-bank.jpg",
+            "photoAlt": "Halfronde bank om een grote ronde tafel"
+          }
+        ]
       }
     },
     {
@@ -152,6 +202,15 @@
       "value": {
         "heading": "Liever thuis op de bank?",
         "description": "Bestel online en haal uw sushi, grill en wok af aan de Kleibergsestraat."
+      }
+    },
+    {
+      "discriminant": "contact",
+      "value": {
+        "heading": "Stel hier uw vraag.",
+        "description": "Over een reservering voor een groep, een cadeaubon of iets anders.",
+        "giftNote": "U haalt de cadeaubon op in het restaurant.",
+        "buttonLabel": "Versturen"
       }
     },
     {

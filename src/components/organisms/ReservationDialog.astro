@@ -2,6 +2,8 @@
 /**
  * Organism: the Hisight booking widget in a native dialog. The iframe loads only after
  * a visitor asks for it, so no third party is contacted on page load.
+ * Hisight can't be told the number of guests: its address only takes a token, and a page may
+ * not click inside another site's frame. A link with data-party shows which number to choose.
  * PUBLIC_RESERVATION_EMBED=false turns it off; the buttons then open Hisight in a new tab.
  */
 import { PUBLIC_RESERVATION_EMBED } from 'astro:env/client';
@@ -30,6 +32,7 @@ const phone = settings?.contactPhone ?? '';
         <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
       </button>
     </div>
+    <p class="border-b-2 border-neutral-950 px-5 py-3 font-bold" data-party-hint hidden>Kies hieronder <span class="font-display text-xl" data-party-size></span> personen.</p>
     <div class="relative h-[37.5rem] max-h-[70dvh]">
       <p class="absolute inset-x-0 top-1/3 px-8 text-center font-bold" data-loading role="status">De agenda wordt geladen.</p>
       <iframe data-src={url} title="Reserveren bij Tokyo Lounge" width="416" height="600" class="relative size-full border-0"></iframe>
@@ -43,33 +46,32 @@ const phone = settings?.contactPhone ?? '';
 )}
 
 <script>
+  import { closeOnOutsideClick } from '../../lib/dialog';
+
   const dialog = document.querySelector<HTMLDialogElement>('#reserveren');
   const frame = dialog?.querySelector('iframe');
 
   if (dialog && frame) {
+    const hint = dialog.querySelector<HTMLElement>('[data-party-hint]')!;
+    let shownParty: string | undefined;
+
     document.addEventListener('click', (event) => {
-      const link = (event.target as Element).closest('[data-reserve]');
+      const link = (event.target as Element).closest<HTMLElement>('[data-reserve]');
       // Leave "open in new tab" clicks to the browser.
       if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
       event.preventDefault();
-      if (!frame.src) {
-        frame.addEventListener('load', () => dialog.querySelector('[data-loading]')?.remove(), { once: true });
-        frame.src = frame.dataset.src ?? '';
-      }
+      const { party } = link.dataset;
+      hint.hidden = !party;
+      hint.querySelector('[data-party-size]')!.textContent = party ?? '';
+      if (!frame.src) frame.addEventListener('load', () => dialog.querySelector('[data-loading]')?.remove(), { once: true });
+      // A new number starts the agenda again, at the question how many guests are coming.
+      if (!frame.src || (party && party !== shownParty)) frame.src = frame.dataset.src ?? '';
+      shownParty = party;
       dialog.showModal();
     });
 
     dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
 
-    // Safari has no closedby yet: close on a click outside the dialog's box.
-    if (!('closedBy' in HTMLDialogElement.prototype)) {
-      dialog.addEventListener('click', (event) => {
-        if (event.target !== dialog) return;
-        const box = dialog.getBoundingClientRect();
-        const inside =
-          event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
-        if (!inside) dialog.close();
-      });
-    }
+    closeOnOutsideClick(dialog);
   }
 </script>

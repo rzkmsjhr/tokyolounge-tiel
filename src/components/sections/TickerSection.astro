@@ -1,8 +1,8 @@
 ---
 /**
  * A strip of dish names that glides by on its own, without end. The row is there twice and
- * moves by exactly one copy, so the jump back to the start can't be seen. The button stops
- * it: moving text that never ends needs one (WCAG 2.2.2). With reduced motion it stands still.
+ * moves by exactly one copy, so the jump back to the start can't be seen. With reduced
+ * motion it stands still.
  */
 import SushiArt, { type SushiName } from '../atoms/SushiArt.astro';
 
@@ -17,7 +17,7 @@ const seconds = items.length * 9;
 ---
 
 {items.length > 0 && (
-  <section aria-label="Op de kaart" class="relative overflow-clip bg-neutral-950 pt-12 pb-7 text-neutral-50" data-ticker>
+  <section aria-label="Op de kaart" class="relative overflow-clip bg-neutral-950 pt-12 pb-7 text-neutral-50">
     <div class="flex w-max" data-ticker-track style={`--loop:${seconds}s`}>
       {[false, true].map((copy) => (
         <ul class="flex min-w-[100vw] shrink-0 items-center justify-around gap-5 pr-5 sm:gap-7 sm:pr-7" aria-hidden={copy ? 'true' : undefined}>
@@ -30,28 +30,5 @@ const seconds = items.length * 9;
         </ul>
       ))}
     </div>
-    {/* The names fade out below the button, so it never cuts a word in half. */}
-    <div class="absolute top-12 right-0 bottom-0 hidden w-28 items-center justify-end bg-linear-to-l from-neutral-950 from-45% to-transparent pr-1 pb-7 sm:w-44 sm:pr-4" data-ticker-pause>
-      <button
-        type="button"
-        class="grid size-11 cursor-pointer place-content-center rounded-full hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-300"
-        aria-label="Bewegende tekst pauzeren"
-        aria-pressed="false"
-      >
-        <svg viewBox="0 0 24 24" class="size-5 fill-current" aria-hidden="true">
-          <path d="M6 4h4v16H6zM14 4h4v16h-4z" data-icon="pause" />
-          <path d="M7 4v16l13-8z" data-icon="play" />
-        </svg>
-      </button>
-    </div>
   </section>
 )}
-
-<script>
-  for (const ticker of document.querySelectorAll<HTMLElement>('[data-ticker]')) {
-    const button = ticker.querySelector('button')!;
-    button.addEventListener('click', () => {
-      button.setAttribute('aria-pressed', String(ticker.toggleAttribute('data-paused')));
-    });
-  }
-</script>

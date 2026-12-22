@@ -1,7 +1,7 @@
 ---
 /**
- * 160 maki, one per seat. The slider fills as many seats as the group needs, which shows
- * the size of the place better than a sentence, and prepares the email with that number.
+ * One maki per guest. The slider fills as many as the group needs. Up to 10 guests can book
+ * in the online agenda, so the button opens it. Larger groups get an email with the number.
  */
 import Button from '../atoms/Button.astro';
 import Heading from '../atoms/Heading.astro';
@@ -23,12 +23,14 @@ interface Props {
 
 const { figure, heading, description, sliderLabel, emailLabel, photo, photoAlt = '' } = Astro.props;
 const settings = await getSiteSettings();
+const reserveUrl = settings?.reservationUrl;
 const email = settings?.contactEmail ?? '';
 const phone = settings?.contactPhone ?? '';
 
-const SEATS = 160;
+/** The end of the slider stands for this many guests or more. */
+const MAX = 50;
 const START = 24;
-const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Groepsreservering voor ${n} personen`)}`;
+const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering voor')}%20`;
 ---
 
 <Section id="groepen" tone="blossom" scallop>
@@ -44,14 +46,14 @@ const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Gro
       </div>
     </div>
 
-    <div class="flex flex-col lg:col-span-6 lg:justify-center" data-group-planner data-mailto={mailto(0)} style={`--n:${START}`}>
+    <div class="flex flex-col lg:col-span-6 lg:justify-center" data-group-planner data-mailto={mailto} style={`--n:${START}`}>
       <label for="groepsgrootte" class="font-display text-2xl sm:text-3xl">{sliderLabel}</label>
       <div class="mt-4 flex items-center gap-5">
         <input
           id="groepsgrootte"
           type="range"
           min="2"
-          max={SEATS}
+          max={MAX}
           value={START}
           autocomplete="off"
           aria-valuetext={`${START} personen`}
@@ -60,11 +62,11 @@ const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Gro
         <output for="groepsgrootte" class="w-26 shrink-0 text-right font-display text-4xl sm:w-34 sm:text-5xl">{START}</output>
       </div>
 
-      <div class="mt-6 grid grid-cols-16 gap-1 sm:gap-1.5" aria-hidden="true" data-seats>
-        {Array.from({ length: SEATS }, (_, i) => (
+      <div class="mt-6 grid grid-cols-10 gap-1.5 sm:gap-2" aria-hidden="true" data-seats>
+        {Array.from({ length: MAX }, (_, i) => (
           <span class="relative aspect-square rounded-full bg-blossom-200">
             <span
-              class="absolute inset-0 grid place-items-center rounded-full border-[0.2rem] border-neutral-950 bg-neutral-50 sm:border-4"
+              class="absolute inset-0 grid place-items-center rounded-full border-4 border-neutral-950 bg-neutral-50 sm:border-[0.4rem]"
               style={`opacity:clamp(0,var(--n) - ${i},1)`}
             >
               <span class="size-2/5 rounded-full bg-brand-600"></span>
@@ -77,7 +79,8 @@ const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Gro
         Voor groepen vanaf 11 personen stemmen we het graag even met u af.
       </Text>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        <Button href={mailto(START)} size="lg" data-mail>{emailLabel || 'Mail uw groepsaanvraag'}</Button>
+        {reserveUrl && <Button href={reserveUrl} variant="accent" size="lg" target="_blank" rel="noopener" data-reserve data-book hidden />}
+        <Button href={`${mailto}${START}%20personen`} size="lg" data-mail>{emailLabel || 'Mail uw groepsaanvraag'}</Button>
         <Button href={`tel:${phone.replace(/\D/g, '')}`} variant="secondary" size="lg">Bel {phone}</Button>
       </div>
     </div>
@@ -91,17 +94,26 @@ const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Gro
   for (const planner of document.querySelectorAll<HTMLElement>('[data-group-planner]')) {
     const slider = planner.querySelector('input')!;
     const output = planner.querySelector('output')!;
+    const book = planner.querySelector<HTMLAnchorElement>('[data-book]');
     const mail = planner.querySelector<HTMLAnchorElement>('[data-mail]')!;
     const advice = planner.querySelector<HTMLElement>('[data-advice]')!;
 
     const update = () => {
       const n = slider.valueAsNumber;
+      const online = n <= ONLINE_MAX && !!book;
+      const guests = `${n}${n === Number(slider.max) ? ' of meer' : ''} personen`;
       planner.style.setProperty('--n', String(n));
-      output.textContent = String(n);
-      slider.setAttribute('aria-valuetext', `${n} personen`);
-      mail.href = (planner.dataset.mailto ?? '').replace('%20voor%200%20', `%20voor%20${n}%20`);
+      output.textContent = n === Number(slider.max) ? `${n}+` : String(n);
+      slider.setAttribute('aria-valuetext', guests);
+      mail.href = (planner.dataset.mailto ?? '') + encodeURIComponent(guests);
+      mail.hidden = online;
+      if (book) {
+        book.hidden = !online;
+        book.dataset.party = String(n);
+        book.textContent = `Reserveer voor ${n} personen`;
+      }
       advice.textContent =
-        n <= ONLINE_MAX
+        online
           ? `Met ${n} personen kunt u direct online een tafel reserveren.`
           : 'Voor groepen vanaf 11 personen stemmen we het graag even met u af.';
     };

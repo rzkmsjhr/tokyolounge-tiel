@@ -55,6 +55,10 @@ Workers & Pages → `tokyolounge-tiel` → Settings → Build → connect the re
 
 `npx wrangler rollback` puts the previous version back.
 
+## The contact form is not connected yet
+
+The form in `ContactSection.astro` checks the fields and then says that nothing was sent. The live site is static, so sending needs a Worker or an outside form service (`docs/SECURITY.md`), and a privacy statement, before the site goes live.
+
 ## Later: the CMS online
 
 To let the client edit in the browser, run Keystatic in GitHub mode with its own login (`docs/SECURITY.md`). It needs a server: a separate staging site on Node, or `@astrojs/cloudflare`. That adapter needs a newer Astro and also changes the dev server, so test it on its own branch.

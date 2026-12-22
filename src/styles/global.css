@@ -234,6 +234,26 @@
   }
 }
 
+@keyframes look {
+  from {
+    scale: 1.45;
+    translate: calc(var(--side) * 14%) 0;
+  }
+}
+
+@keyframes ribbon {
+  from {
+    scale: 0 1;
+  }
+}
+
+@keyframes bow {
+  from {
+    scale: 0;
+    rotate: -200deg;
+  }
+}
+
 @keyframes seats {
   from {
     --n: 0;
@@ -431,9 +451,18 @@
   }
 }
 
-[data-ticker]:not([data-paused]) [data-icon='play'],
-[data-ticker][data-paused] [data-icon='pause'] {
+/* A field's error shows after the visitor has left the field or tried to send the form. */
+[data-error-text] {
   display: none;
+}
+
+:user-invalid {
+  border-color: var(--color-danger-700);
+  background-color: var(--color-danger-50);
+}
+
+:user-invalid + [data-error-text] {
+  display: block;
 }
 
 /* Parts that exist only for the motion are not there without it. */
@@ -499,14 +528,6 @@
 
   [data-ticker-track] {
     animation: ticker var(--loop) linear infinite;
-  }
-
-  [data-ticker-pause] {
-    display: flex;
-  }
-
-  [data-paused] [data-ticker-track] {
-    animation-play-state: paused;
   }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -589,6 +610,29 @@
       animation: petal var(--by-scroll) linear both;
       animation-timeline: var(--in-view);
       animation-range: contain 50% contain 110%;
+    }
+
+    [data-look] img {
+      animation: look var(--by-scroll) ease-out backwards;
+      animation-timeline: var(--in-view);
+      animation-range: entry 0% contain 30%;
+    }
+
+    [data-gift] {
+      view-timeline: --gift block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-ribbon] {
+      animation: ribbon var(--by-scroll) ease-out backwards;
+      animation-timeline: --gift;
+      animation-range: entry 30% contain 5%;
+    }
+
+    [data-bow] {
+      animation: bow var(--by-scroll) cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+      animation-timeline: --gift;
+      animation-range: entry 85% contain 35%;
     }
 
     /* The seats fill up to the starting number. Once the visitor uses the slider, it is theirs. */

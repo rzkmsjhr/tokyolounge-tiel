@@ -9,9 +9,12 @@ export const SECTION_TYPES = [
   'ticker',
   'menuPanels',
   'prices',
+  'giftCard',
   'restaurant',
+  'gallery',
   'groups',
   'takeaway',
+  'contact',
   'visit',
   'richText',
 ] as const;
@@ -71,7 +74,10 @@ SECTION TYPES AND SCHEMAS:
      "note": string
    }
 
-5. restaurant:
+5. giftCard:
+   { "heading": string, "description": string, "note": string, "buttonLabel": string } // the button opens the contact form
+
+6. restaurant:
    {
      "heading": string, "description": string,
      "photo": string, "photoAlt": string,
@@ -79,20 +85,29 @@ SECTION TYPES AND SCHEMAS:
      "thirdPhoto": string, "thirdPhotoAlt": string
    }
 
-6. groups:
+7. gallery:
+   {
+     "heading": string, "description": string,
+     "items": [ { "photo": string, "photoAlt": string } ] // eight photos fill the grid exactly
+   }
+
+8. groups:
    {
      "figure": string, "heading": string, "description": string,
      "sliderLabel": string, "emailLabel": string,
      "photo": string, "photoAlt": string
    }
 
-7. takeaway:
+9. takeaway:
    { "heading": string, "description": string }
 
-8. visit:
+10. contact:
+   { "heading": string, "description": string, "giftNote": string, "buttonLabel": string } // the form fields are fixed
+
+11. visit:
    { "heading": string } // opening hours and address come from the site settings
 
-9. richText:
+12. richText:
    { "title": string, "body": string, "layoutWidth": "prose" | "wide" | "full" }
 
 Photo fields hold an existing project path such as "src/assets/images/nigiri.jpg", or "". Never invent a path.

@@ -192,6 +192,15 @@ export default config({
                 note: fields.text({ label: 'Voorwaarden', multiline: true }),
               }),
             },
+            giftCard: {
+              label: 'Cadeaubon',
+              schema: fields.object({
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
+                note: fields.text({ label: 'Voorwaarden', multiline: true }),
+                buttonLabel: fields.text({ label: 'Knop naar het contactformulier' }),
+              }),
+            },
             restaurant: {
               label: 'Het restaurant',
               schema: fields.object({
@@ -203,6 +212,24 @@ export default config({
                 detailPhotoAlt: fields.text({ label: 'Beschrijving ronde foto' }),
                 thirdPhoto: photoField('Derde foto'),
                 thirdPhotoAlt: fields.text({ label: 'Beschrijving derde foto' }),
+              }),
+            },
+            gallery: {
+              label: 'Impressie (foto\'s)',
+              schema: fields.object({
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
+                items: fields.array(
+                  fields.object({
+                    photo: photoField('Foto'),
+                    photoAlt: fields.text({ label: 'Beschrijving van de foto' }),
+                  }),
+                  {
+                    label: 'Foto\'s',
+                    description: 'Met acht foto\'s is het raster precies vol. De 1e en 7e zijn groot, de 2e en 5e staand, de rest is rond.',
+                    itemLabel: (props) => props.fields.photoAlt.value || 'Foto',
+                  }
+                ),
               }),
             },
             groups: {
@@ -222,6 +249,15 @@ export default config({
               schema: fields.object({
                 heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
                 description: fields.text({ label: 'Tekst', multiline: true }),
+              }),
+            },
+            contact: {
+              label: 'Contactformulier',
+              schema: fields.object({
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
+                giftNote: fields.text({ label: 'Uitleg bij een cadeaubon', multiline: true }),
+                buttonLabel: fields.text({ label: 'Tekst op de knop' }),
               }),
             },
             visit: {
