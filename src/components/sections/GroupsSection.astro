@@ -1,13 +1,15 @@
 ---
 /**
- * One maki per guest. The slider fills as many as the group needs. Up to 10 guests can book
- * in the online agenda, so the button opens it. Larger groups get an email with the number.
+ * One maki per guest, up to a dozen. The slider fills them, and a larger group types its number.
+ * Up to 10 guests can book in the online agenda, so the button opens it. Larger groups get an
+ * email with the number.
  */
 import Button from '../atoms/Button.astro';
 import Heading from '../atoms/Heading.astro';
 import Photo from '../atoms/Photo.astro';
 import RiseText from '../atoms/RiseText.astro';
 import Section from '../atoms/Section.astro';
+import SushiArt, { type SushiName } from '../atoms/SushiArt.astro';
 import Text from '../atoms/Text.astro';
 import { getSiteSettings } from '../../lib/keystatic';
 
@@ -27,9 +29,10 @@ const reserveUrl = settings?.reservationUrl;
 const email = settings?.contactEmail ?? '';
 const phone = settings?.contactPhone ?? '';
 
-/** The end of the slider stands for this many guests or more. */
-const MAX = 50;
-const START = 24;
+/** Where the slider ends. The number field takes larger groups. */
+const MAX = 12;
+const START = 8;
+const art: SushiName[] = ['maki-zalm', 'maki-komkommer', 'california', 'maki-tonijn'];
 const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering voor')}%20`;
 ---
 
@@ -50,37 +53,42 @@ const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering 
       <label for="groepsgrootte" class="font-display text-2xl sm:text-3xl">{sliderLabel}</label>
       <div class="mt-4 flex items-center gap-5">
         <input
-          id="groepsgrootte"
           type="range"
           min="2"
           max={MAX}
           value={START}
           autocomplete="off"
+          aria-label={sliderLabel}
           aria-valuetext={`${START} personen`}
           class="h-11 min-w-0 flex-1 accent-neutral-950"
         />
-        <output for="groepsgrootte" class="w-26 shrink-0 text-right font-display text-4xl sm:w-34 sm:text-5xl">{START}</output>
+        <input
+          id="groepsgrootte"
+          type="text"
+          inputmode="numeric"
+          maxlength="3"
+          value={START}
+          autocomplete="off"
+          class="w-28 shrink-0 border-2 border-neutral-950 bg-white px-2 py-2 text-center font-display text-4xl hover:bg-neutral-50 sm:w-34 sm:text-5xl"
+        />
       </div>
 
-      <div class="mt-6 grid grid-cols-10 gap-1.5 sm:gap-2" aria-hidden="true" data-seats>
+      <div class="mt-6 grid grid-cols-6 gap-2 sm:gap-3" aria-hidden="true" data-seats>
         {Array.from({ length: MAX }, (_, i) => (
           <span class="relative aspect-square rounded-full bg-blossom-200">
-            <span
-              class="absolute inset-0 grid place-items-center rounded-full border-4 border-neutral-950 bg-neutral-50 sm:border-[0.4rem]"
-              style={`opacity:clamp(0,var(--n) - ${i},1)`}
-            >
-              <span class="size-2/5 rounded-full bg-brand-600"></span>
+            <span class="absolute inset-0" style={`opacity:clamp(0,var(--n) - ${i},1)`}>
+              <SushiArt name={art[i % art.length]!} class="size-full" />
             </span>
           </span>
         ))}
       </div>
 
-      <Text tone="default" class="mt-6 font-bold" data-advice>
-        Voor groepen vanaf 11 personen stemmen we het graag even met u af.
+      <Text tone="default" class="mt-6 font-bold" aria-live="polite" data-advice>
+        Tot en met 10 personen reserveert u direct online een tafel.
       </Text>
       <div class="mt-5 flex flex-wrap items-center gap-3">
-        {reserveUrl && <Button href={reserveUrl} variant="accent" size="lg" target="_blank" rel="noopener" data-reserve data-book hidden />}
-        <Button href={`${mailto}${START}%20personen`} size="lg" data-mail>{emailLabel || 'Mail uw groepsaanvraag'}</Button>
+        {reserveUrl && <Button href={reserveUrl} variant="accent" size="lg" target="_blank" rel="noopener" data-reserve data-book data-party={START}>Reserveer voor {START} personen</Button>}
+        <Button href={`${mailto}${START}%20personen`} size="lg" data-mail hidden={!!reserveUrl}>{emailLabel || 'Mail uw groepsaanvraag'}</Button>
         <Button href={`tel:${phone.replace(/\D/g, '')}`} variant="secondary" size="lg">Bel {phone}</Button>
       </div>
     </div>
@@ -92,35 +100,47 @@ const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering 
   const ONLINE_MAX = 10;
 
   for (const planner of document.querySelectorAll<HTMLElement>('[data-group-planner]')) {
-    const slider = planner.querySelector('input')!;
-    const output = planner.querySelector('output')!;
+    const slider = planner.querySelector<HTMLInputElement>('[type=range]')!;
+    const field = planner.querySelector<HTMLInputElement>('[type=text]')!;
     const book = planner.querySelector<HTMLAnchorElement>('[data-book]');
     const mail = planner.querySelector<HTMLAnchorElement>('[data-mail]')!;
     const advice = planner.querySelector<HTMLElement>('[data-advice]')!;
 
-    const update = () => {
-      const n = slider.valueAsNumber;
+    let guests = slider.valueAsNumber;
+
+    const show = (n: number) => {
+      guests = n;
       const online = n <= ONLINE_MAX && !!book;
-      const guests = `${n}${n === Number(slider.max) ? ' of meer' : ''} personen`;
+      planner.dataset.used = '';
       planner.style.setProperty('--n', String(n));
-      output.textContent = n === Number(slider.max) ? `${n}+` : String(n);
-      slider.setAttribute('aria-valuetext', guests);
-      mail.href = (planner.dataset.mailto ?? '') + encodeURIComponent(guests);
+      // The slider stops at its end by itself when the number is larger.
+      slider.value = String(n);
+      slider.setAttribute('aria-valuetext', `${n} personen`);
+      mail.href = (planner.dataset.mailto ?? '') + encodeURIComponent(`${n} personen`);
       mail.hidden = online;
       if (book) {
         book.hidden = !online;
         book.dataset.party = String(n);
         book.textContent = `Reserveer voor ${n} personen`;
       }
-      advice.textContent =
-        online
-          ? `Met ${n} personen kunt u direct online een tafel reserveren.`
-          : 'Voor groepen vanaf 11 personen stemmen we het graag even met u af.';
+      const text = online
+        ? 'Tot en met 10 personen reserveert u direct online een tafel.'
+        : 'Voor groepen vanaf 11 personen stemmen we het graag even met u af.';
+      if (advice.textContent?.trim() !== text) advice.textContent = text;
     };
+
     slider.addEventListener('input', () => {
-      planner.dataset.used = '';
-      update();
+      field.value = slider.value;
+      show(slider.valueAsNumber);
     });
-    update();
+    field.addEventListener('input', () => {
+      field.value = field.value.replace(/\D/g, '');
+      // An empty field or a 1 can be the start of a number, so wait for the rest.
+      if (Number(field.value) >= 2) show(Number(field.value));
+    });
+    // Leaving the field with no usable number brings back the last one.
+    field.addEventListener('change', () => (field.value = String(guests)));
+    // The browser can restore an earlier number when the visitor comes back.
+    if (Number(field.value) >= 2 && Number(field.value) !== guests) show(Number(field.value));
   }
 </script>
