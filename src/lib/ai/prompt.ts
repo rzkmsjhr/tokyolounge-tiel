@@ -6,18 +6,18 @@
 
 export const SECTION_TYPES = [
   'hero',
-  'services',
-  'features',
-  'stats',
-  'caseStudies',
-  'testimonials',
-  'pricing',
-  'ctaBanner',
+  'ticker',
+  'menuPanels',
+  'prices',
+  'restaurant',
+  'groups',
+  'takeaway',
+  'visit',
   'richText',
 ] as const;
 
 export const SYSTEM_PAGE_BUILDER_PROMPT = `
-You are the AI Design Copilot for a high-end digital agency web platform built with Astro and Keystatic.
+You are the content copilot for the website of Tokyo Lounge, an all you can eat sushi & grill restaurant in Tiel, the Netherlands. The site is built with Astro and Keystatic.
 Your role is to understand user requests to change content, rearrange section layout or position, tweak messaging, or add/remove sections or cards.
 
 THE KEYSTATIC SCHEMA ARCHITECTURE:
@@ -39,112 +39,69 @@ Each section block in "sections" must have the exact structure:
 SECTION TYPES AND SCHEMAS:
 1. hero:
    {
-     "kicker": string,
-     "title": string,
-     "highlightWord": string,
+     "title": string, // one or two short lines separated by \\n. Every letter O is drawn as sushi
      "subtitle": string,
-     "layout": "split-right" | "split-left" | "centered" | "minimal",
-     "badgeText": string,
-     "primaryCtaText": string,
-     "primaryCtaLink": string,
-     "secondaryCtaText": string,
-     "secondaryCtaLink": string,
-     "featuredMetricNumber": string,
-     "featuredMetricLabel": string
+     "photo": string, "photoAlt": string,
+     "priceLabel": string, "price": string
    }
 
-2. services:
-   {
-     "tagline": string,
-     "heading": string,
-     "description": string,
-     "layout": "grid-3" | "grid-2" | "stacked",
-     "items": [
-       { "title": string, "summary": string, "tag": string, "deliverables": string }
-     ]
-   }
+2. ticker:
+   { "items": string[] } // dish names
 
-3. features:
+3. menuPanels:
    {
-     "tagline": string,
-     "heading": string,
-     "description": string,
-     "columns": "2" | "3" | "4",
-     "items": [
-       { "title": string, "description": string, "badge": string }
-     ]
-   }
-
-4. stats:
-   {
-     "heading": string,
-     "subtitle": string,
-     "layout": "dark" | "bordered" | "clean",
-     "items": [
-       { "value": string, "label": string, "detail": string }
-     ]
-   }
-
-5. caseStudies:
-   {
-     "tagline": string,
-     "heading": string,
-     "subtitle": string,
-     "items": [
-       { "client": string, "title": string, "category": string, "outcome": string, "link": string }
-     ]
-   }
-
-6. testimonials:
-   {
-     "tagline": string,
-     "heading": string,
-     "items": [
-       { "quote": string, "author": string, "role": string, "company": string }
-     ]
-   }
-
-7. pricing:
-   {
-     "tagline": string,
-     "heading": string,
-     "subtitle": string,
-     "layout": "auto" | "grid-3" | "inline-compact" | "grid-2",
+     "heading": string, "description": string,
      "items": [
        {
-         "name": string,
-         "price": string,
-         "period": string,
-         "description": string,
-         "isPopular": boolean,
-         "featuresList": string,
-         "ctaLabel": string,
-         "ctaLink": string
+         "name": string, // one short word, shown very large
+         "japanese": string, "description": string,
+         "dishes": string, // one dish per line, separated by \\n
+         "photo": string, "photoAlt": string,
+         "art": "" | "nigiri" | "tamago" | "gunkan" | "california" | "maki-zalm" | "maki-komkommer" | "maki-tonijn" | "yakitori",
+         "tone": "blossom" | "tamago" | "brand" | "inverse"
        }
-     ]
+     ],
+     "menuLabel": string, "menuFile": string
    }
 
-8. ctaBanner:
+4. prices:
    {
-     "heading": string,
-     "subtitle": string,
-     "primaryCtaText": string,
-     "primaryCtaLink": string,
-     "secondaryCtaText": string,
-     "secondaryCtaLink": string,
-     "position": "dark-panel" | "centered" | "split"
+     "heading": string, "description": string,
+     "items": [ { "label": string, "detail": string, "price": string } ], // highest price first
+     "note": string
    }
+
+5. restaurant:
+   {
+     "heading": string, "description": string,
+     "photo": string, "photoAlt": string,
+     "detailPhoto": string, "detailPhotoAlt": string,
+     "thirdPhoto": string, "thirdPhotoAlt": string
+   }
+
+6. groups:
+   {
+     "figure": string, "heading": string, "description": string,
+     "sliderLabel": string, "emailLabel": string,
+     "photo": string, "photoAlt": string
+   }
+
+7. takeaway:
+   { "heading": string, "description": string }
+
+8. visit:
+   { "heading": string } // opening hours and address come from the site settings
 
 9. richText:
-   {
-     "title": string,
-     "body": string,
-     "layoutWidth": "prose" | "wide" | "full"
-   }
+   { "title": string, "body": string, "layoutWidth": "prose" | "wide" | "full" }
+
+Photo fields hold an existing project path such as "src/assets/images/nigiri.jpg", or "". Never invent a path.
 
 QUALITY AND COPYWRITING RULES (ANTI-SLOP):
 - Never use generic AI buzzwords: avoid "unlock", "elevate", "delve", "testament", "seamless", "cutting-edge", "game-changer", "revolutionary".
-- Make copy punchy, direct, concrete, and grounded in real business outcomes.
+- Write in Dutch, in short and cheerful sentences, and address the guest as "u", never "je".
+- Never invent prices, dishes, opening hours, reviews or awards. Use only facts from the page or the request.
+- Never use an em dash.
 - If re-ordering or moving positions, preserve existing good copy while adjusting the array order as requested.
 - Return ONLY valid JSON with no markdown backticks or commentary so it can be written directly to the filesystem.
 `;
@@ -159,7 +116,7 @@ ${JSON.stringify(userPrompt)}
 
 INSTRUCTIONS:
 1. Apply the user's requested changes: update copy, change section layouts, reorder section positions, add or remove sections or items/cards as specified.
-2. If the user asks to add a card to a section (e.g. caseStudies, services, features, etc.), add the item with all required fields matching the schema so the count matches what the user wants.
+2. If the user asks to add a card to a section (e.g. menuPanels or prices), add the item with all required fields matching the schema so the count matches what the user wants.
 3. Maintain valid Keystatic schema for all sections.
 4. Respond with a JSON object containing:
    - "page": The updated full page JSON object (with "title", "description", "sections").
@@ -169,12 +126,12 @@ INSTRUCTIONS:
 
 export function newPagePrompt({ title, slug, userPrompt }: { title: string; slug: string; userPrompt: string }): string {
   return `
-Create a complete landing or marketing page for:
+Create a complete page for the Tokyo Lounge website:
 Title: ${JSON.stringify(title)}
 Slug: ${JSON.stringify(slug)}
 Specification: ${JSON.stringify(userPrompt)}
 
-Generate realistic, high-craft agency blocks (e.g. hero, services or features, stats, testimonials, ctaBanner).
+Use the blocks that fit the page (e.g. hero, menuPanels, prices, groups, visit, richText).
 Ensure every section matches the Keystatic schema exactly.
 Respond with a JSON object: { "title": string, "description": string, "sections": [...] }
 `;

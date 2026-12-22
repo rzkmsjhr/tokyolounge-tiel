@@ -1,0 +1,39 @@
+---
+/**
+ * Molecule: one line that says whether the restaurant is open right now. The page is
+ * prerendered, so the HTML holds a sentence that is always true and the browser replaces
+ * it with today's status. The dot marks a real state: yellow when open.
+ */
+import { DAY_LABELS, isOpenDay, type DayHours } from '../../lib/hours';
+import { cn } from '../../lib/cn';
+
+interface Props {
+  week: DayHours[];
+  class?: string;
+}
+
+const { week, class: className } = Astro.props;
+const closed = week.filter((d) => !isOpenDay(d)).map((d) => DAY_LABELS[d.day].toLowerCase());
+const fallback = closed.length ? `Gesloten op ${closed.join(' en ')}` : 'Elke dag open';
+---
+
+<p class={cn('flex items-center gap-3 text-lg font-bold', className)} data-opening-status={JSON.stringify(week)}>
+  <span
+    class="size-3.5 shrink-0 rounded-full border-2 border-current data-open:border-tamago-400 data-open:bg-tamago-400"
+    data-dot
+    aria-hidden="true"
+  ></span>
+  <span data-text>{fallback}</span>
+</p>
+
+<script>
+  import { openingStatus, type DayHours } from '../../lib/hours';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-opening-status]')) {
+    const week = JSON.parse(el.dataset.openingStatus ?? '[]') as DayHours[];
+    if (week.length !== 7) continue;
+    const status = openingStatus(week, new Date());
+    el.querySelector('[data-text]')!.textContent = status.text;
+    el.querySelector('[data-dot]')!.toggleAttribute('data-open', status.open);
+  }
+</script>

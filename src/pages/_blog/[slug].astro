@@ -133,7 +133,7 @@ const older = index >= 0 ? allPosts[index + 1] : undefined;
   )}
 
   {related.length > 0 && (
-    <Section tone="muted" spacing="md" divider={false}>
+    <Section spacing="md">
       <Heading as="h2" size="lg" class="mb-8">Keep reading</Heading>
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {related.map((p) => <PostCard post={p} as="h3" />)}

@@ -1,0 +1,29 @@
+---
+/**
+ * Atom: a row of half circles hanging from a section's bottom edge, in that section's
+ * color. It repeats the round maki shape and replaces divider lines between sections.
+ */
+import { cva, type VariantProps } from '../../lib/cn';
+
+export const scallopVariants = cva(
+  'pointer-events-none absolute inset-x-0 top-full z-10 -mt-px h-5 bg-[radial-gradient(circle_at_50%_0,currentColor_1.22rem,transparent_1.27rem)] bg-[length:2.5rem_1.25rem] bg-repeat-x bg-position-[center_top]',
+  {
+    variants: {
+      tone: {
+        default: 'text-neutral-50',
+        inverse: 'text-neutral-950',
+        brand: 'text-brand-600',
+        blossom: 'text-blossom-300',
+        tamago: 'text-tamago-400',
+      },
+    },
+    defaultVariants: { tone: 'default' },
+  }
+);
+
+type Props = VariantProps<typeof scallopVariants>;
+
+const { tone } = Astro.props;
+---
+
+<div class={scallopVariants({ tone })} aria-hidden="true"></div>

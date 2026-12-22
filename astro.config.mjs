@@ -7,6 +7,7 @@ import node from '@astrojs/node';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import staticSecurityHeaders from './src/integrations/static-headers.ts';
+import cloudflareAssets from './src/integrations/cloudflare-assets.ts';
 import obfuscateClasses from './src/integrations/obfuscate-classes.ts';
 
 // Read .env (Node >= 20.12). Real environment variables take precedence.
@@ -53,9 +54,6 @@ const cmsGateRoute = () => ({
 const CONTENT_ROUTES = new Set([
   'src/pages/index.astro',
   'src/pages/[...slug].astro',
-  'src/pages/blog/index.astro',
-  'src/pages/blog/[slug].astro',
-  'src/pages/blog/category/[category].astro',
 ]);
 
 /**
@@ -126,6 +124,8 @@ function loadNoindexPaths() {
 }
 const noindexPaths = loadNoindexPaths();
 
+const redirects = loadRedirects();
+
 // https://astro.build/config
 export default defineConfig({
   site: siteUrl,
@@ -137,7 +137,7 @@ export default defineConfig({
     // Serve the security headers from dist/_headers.json for prerendered pages.
     staticHeaders: true,
   }),
-  redirects: loadRedirects(),
+  redirects,
   integrations: [
     react(),
     keystatic(),
@@ -157,6 +157,8 @@ export default defineConfig({
       },
     }),
     staticSecurityHeaders({ production: isProductionBuild, https: !!siteUrl?.startsWith('https:') }),
+    // Static hosting on Cloudflare Workers (npm run build:cloudflare). Needs the headers step above.
+    cloudflareAssets({ enabled: process.env.DEPLOY_TARGET === 'cloudflare', redirects }),
     sitemap({
       filter: (page) => {
         const path = new URL(page).pathname.replace(/\/$/, '') || '/';
@@ -178,6 +180,8 @@ export default defineConfig({
       PUBLIC_GA_ID: envField.string({ context: 'client', access: 'public', optional: true, startsWith: 'G-' }),
       PUBLIC_COOKIEYES_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_GSC_VERIFICATION: envField.string({ context: 'client', access: 'public', optional: true }),
+      // Hisight booking widget in a dialog. false = the buttons open Hisight in a new tab.
+      PUBLIC_RESERVATION_EMBED: envField.boolean({ context: 'client', access: 'public', default: true }),
       // Security (see docs/SECURITY.md)
       CMS_PATH: envField.string({ context: 'server', access: 'secret', optional: true }),
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),

@@ -1,29 +1,29 @@
 {
   "links": [
     {
-      "label": "Services",
-      "href": "/#services"
+      "label": "Menu",
+      "href": "/#menu"
     },
     {
-      "label": "Work",
-      "href": "/#work"
+      "label": "Prijzen",
+      "href": "/#prijzen"
     },
     {
-      "label": "Blog",
-      "href": "/blog/"
+      "label": "Restaurant",
+      "href": "/#restaurant"
     },
     {
-      "label": "Pricing",
-      "href": "/#pricing"
+      "label": "Groepen",
+      "href": "/#groepen"
     },
     {
-      "label": "Contact",
-      "href": "/#contact"
+      "label": "Openingstijden",
+      "href": "/#openingstijden"
     }
   ],
-  "ctaButton": {
-    "label": "Start a Project",
-    "href": "/#contact"
-  },
-  "footerNotice": "© 2026 Standard Agency Framework. Built for speed and craftsmanship."
+  "reserveLabel": "Reserveren",
+  "orderLabel": "Online bestellen",
+  "footerTitle": "Tot zo!",
+  "footerText": "Nog geen tafel? Reserveer online, of bestel en haal uw sushi af.",
+  "footerNotice": "© 2026 Tokyo Lounge"
 }

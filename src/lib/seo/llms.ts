@@ -6,6 +6,7 @@
 import { getAllPages, getSiteSettings } from '../keystatic';
 import { getAllPosts, postMarkdown } from '../blog';
 import { absoluteUrl } from '../site';
+import { DAY_LABELS, fullWeek, isOpenDay } from '../hours';
 
 type Value = Record<string, unknown>;
 
@@ -80,6 +81,13 @@ export async function buildLlmsTxt(site: URL | undefined): Promise<string> {
     settings?.location && `Location: ${settings.location}`,
   ].filter(Boolean);
   if (contact.length) lines.push(contact.join(' · '), '');
+
+  lines.push('## Openingstijden', '');
+  for (const day of fullWeek(settings?.openingHours ?? [])) {
+    lines.push(`- ${DAY_LABELS[day.day]}: ${isOpenDay(day) ? `${day.opens} tot ${day.closes}` : 'gesloten'}`);
+  }
+  if (settings?.closedNote) lines.push('', settings.closedNote);
+  lines.push('');
 
   lines.push('## Pages', '');
   for (const { slug, entry } of pages) {

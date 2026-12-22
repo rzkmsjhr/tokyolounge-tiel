@@ -9,13 +9,14 @@
  */
 import JsonLd from '../atoms/JsonLd.astro';
 import { getSiteSettings } from '../../lib/keystatic';
+import { fullWeek } from '../../lib/hours';
 import { absoluteUrl, isIndexable } from '../../lib/site';
 import {
   blogPostingNode,
   breadcrumbNode,
   faqNode,
   graph,
-  organizationNode,
+  restaurantNode,
   webPageNode,
   websiteNode,
   type Crumb,
@@ -46,11 +47,11 @@ export interface SeoProps {
 
 type Props = SeoProps;
 
-const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'en', article } =
+const { title, description, image, noindex = false, schemaType = 'WebPage', faqs = [], breadcrumbs, language = 'nl', article } =
   Astro.props;
 
 const settings = await getSiteSettings();
-const siteName = settings?.agencyName || 'Standard Agency';
+const siteName = settings?.agencyName || 'Tokyo Lounge';
 const site = Astro.site;
 const canonical = absoluteUrl(Astro.url.pathname, site);
 const home = absoluteUrl('/', site);
@@ -64,8 +65,15 @@ const crumbs: Crumb[] = isHome ? [] : [{ name: 'Home', url: home }, ...(breadcru
 const validFaqs = faqs.filter((f) => f.question?.trim() && f.answer?.trim());
 
 const jsonLd = graph([
-  organizationNode({
+  restaurantNode({
     name: siteName,
+    street: settings?.street ?? '',
+    postalCode: settings?.postalCode ?? '',
+    city: settings?.city ?? '',
+    hours: fullWeek(settings?.openingHours ?? []),
+    mapsUrl: settings?.mapsUrl || undefined,
+    reservationUrl: settings?.reservationUrl || undefined,
+    image: shareImageUrl,
     url: home,
     description: settings?.siteDescription || undefined,
     email: settings?.contactEmail || undefined,

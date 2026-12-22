@@ -14,31 +14,53 @@
   --color-white: #fff;
   --color-black: #000;
 
-  /* Neutral: text, surfaces, borders (default: Tailwind slate) */
-  --color-neutral-50: oklch(98.4% 0.003 247.858);
-  --color-neutral-100: oklch(96.8% 0.007 247.896);
-  --color-neutral-200: oklch(92.9% 0.013 255.508);
-  --color-neutral-300: oklch(86.9% 0.022 252.894);
-  --color-neutral-400: oklch(70.4% 0.04 256.788);
-  --color-neutral-500: oklch(55.4% 0.046 257.417);
-  --color-neutral-600: oklch(44.6% 0.043 257.281);
-  --color-neutral-700: oklch(37.2% 0.044 257.287);
-  --color-neutral-800: oklch(27.9% 0.041 260.031);
-  --color-neutral-900: oklch(20.8% 0.042 265.755);
-  --color-neutral-950: oklch(12.9% 0.042 264.695);
+  /* Neutral: rice (50) to nori (950). Text, surfaces, borders */
+  --color-neutral-50: #fff8ec;
+  --color-neutral-100: #f8edda;
+  --color-neutral-200: #ecdcc3;
+  --color-neutral-300: #d8c3a6;
+  --color-neutral-400: #ab9679;
+  --color-neutral-500: #7a6a54;
+  --color-neutral-600: #5d5040;
+  --color-neutral-700: #463c31;
+  --color-neutral-800: #2b2520;
+  --color-neutral-900: #1a1613;
+  --color-neutral-950: #0f0c0a;
 
-  /* Brand: accents, highlights, featured states (default: Tailwind indigo) */
-  --color-brand-50: oklch(96.2% 0.018 272.314);
-  --color-brand-100: oklch(93% 0.034 272.788);
-  --color-brand-200: oklch(87% 0.065 274.039);
-  --color-brand-300: oklch(78.5% 0.115 274.713);
-  --color-brand-400: oklch(67.3% 0.182 276.935);
-  --color-brand-500: oklch(58.5% 0.233 277.117);
-  --color-brand-600: oklch(51.1% 0.262 276.966);
-  --color-brand-700: oklch(45.7% 0.24 277.023);
-  --color-brand-800: oklch(39.8% 0.195 277.366);
-  --color-brand-900: oklch(35.9% 0.144 278.697);
-  --color-brand-950: oklch(25.7% 0.09 281.288);
+  /* Brand: the red of the Tokyo Lounge logo (500) */
+  --color-brand-50: #fff1ef;
+  --color-brand-100: #ffdfdb;
+  --color-brand-200: #ffc3bc;
+  --color-brand-300: #ff9b90;
+  --color-brand-400: #f8645a;
+  --color-brand-500: #e1251b;
+  --color-brand-600: #d1201a;
+  --color-brand-700: #ad1812;
+  --color-brand-800: #8f1712;
+  --color-brand-900: #761813;
+  --color-brand-950: #430805;
+
+  /* Blossom: the cherry tree in the restaurant. Second surface color */
+  --color-blossom-100: #ffe6ec;
+  --color-blossom-200: #ffcdd9;
+  --color-blossom-300: #fbb0c3;
+  --color-blossom-400: #f38ba6;
+  --color-blossom-500: #e5668a;
+
+  /* Tamago: egg yellow. The one accent, for booking buttons, the price sticker and "open now" */
+  --color-tamago-200: #ffe9a3;
+  --color-tamago-300: #ffdb66;
+  --color-tamago-400: #ffc928;
+  --color-tamago-500: #f0b000;
+
+  /* Food colors, only inside SushiArt and FoodScene */
+  --color-salmon-200: #ffd3bd;
+  --color-salmon-300: #ffb48f;
+  --color-salmon-400: #ff8a55;
+  --color-salmon-500: #f56a2f;
+  --color-wasabi-300: #d3e58d;
+  --color-wasabi-400: #a9c94c;
+  --color-wasabi-500: #6f9a2a;
 
   /* Status colors */
   --color-success-50: oklch(97.9% 0.021 166.113);
@@ -75,9 +97,10 @@
   --color-danger-900: oklch(41% 0.159 10.272);
   --color-danger-950: oklch(27.1% 0.105 12.094);
 
-  /* Typography */
-  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography: a Japanese poster face for headings, a Japanese gothic for text */
+  --font-display: 'Dela Gothic One', 'Arial Black', Impact, sans-serif;
+  --font-sans: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -85,9 +108,655 @@
     color-scheme: light;
   }
 
+  html {
+    /* Keeps section titles clear of the sticky header after an anchor jump. */
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
-    @apply font-sans antialiased text-neutral-800 bg-white selection:bg-neutral-900 selection:text-white;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply font-sans font-medium antialiased text-neutral-800 bg-neutral-50 selection:bg-tamago-400 selection:text-neutral-950;
+  }
+
+  a[href],
+  button,
+  summary,
+  input[type='range'] {
+    cursor: pointer;
+  }
+
+  /* Two rings, so focus is visible on red, pink, yellow, rice and nori alike. */
+  :focus-visible {
+    outline: 3px solid var(--color-neutral-950);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-neutral-50), 0 0 0 7px var(--color-neutral-50);
+  }
+}
+
+/*
+ * Motion. Everything rests in its final state; movement is added only when the
+ * visitor has no reduced-motion preference. Scroll effects follow the scrollbar, so
+ * nothing keeps moving by itself. Hooks are data attributes, never Tailwind classes.
+ */
+@keyframes letter-rise {
+  from {
+    translate: 0 105%;
+  }
+}
+
+@keyframes roll {
+  from {
+    rotate: -1turn;
+  }
+}
+
+@keyframes ticker {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes settle {
+  from {
+    translate: 0 5rem;
+    rotate: var(--settle-from, -8deg);
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 130%;
+    rotate: 7deg;
+  }
+}
+
+@keyframes serve {
+  from {
+    translate: 0 2.5rem;
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  from {
+    translate: 0 8rem;
+  }
+}
+
+@keyframes turn {
+  from {
+    rotate: -24deg;
+  }
+  to {
+    rotate: 20deg;
+  }
+}
+
+/* Distance and turn match, so the plate rolls instead of slides: 100% of its width is 114.6deg. */
+@keyframes plate {
+  from {
+    transform: translateX(-220%) rotate(-252deg);
+  }
+}
+
+@keyframes window {
+  from {
+    clip-path: circle(16% at 50% 50%);
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+
+@keyframes zoom-out {
+  from {
+    scale: 1.3;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes petal {
+  0% {
+    transform: translate(0, -12rem) rotate(0deg);
+    opacity: 0;
+  }
+  10%,
+  85% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate(var(--drift), 30svh) rotate(calc(var(--turn) / 2)) rotateX(50deg);
+  }
+  100% {
+    transform: translate(calc(var(--drift) * -0.4), 72svh) rotate(var(--turn));
+    opacity: 0;
+  }
+}
+
+@keyframes seats {
+  from {
+    --n: 0;
+  }
+}
+
+@keyframes drop {
+  0% {
+    transform: translateY(-125%) rotate(-140deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(115%) rotate(20deg);
+  }
+}
+
+@keyframes day {
+  from {
+    translate: -30% 0;
+    opacity: 0;
+  }
+}
+
+/* 5.4em is two full turns of a 0.86em round, so the sushi rolls instead of slides. */
+@keyframes closing-roll {
+  from {
+    transform: translateX(calc(var(--side) * 5.4em)) rotate(calc(var(--side) * 2turn));
+  }
+}
+
+@keyframes stamp {
+  from {
+    scale: 3.2;
+    rotate: 24deg;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes push {
+  to {
+    scale: var(--push, 1.2);
+  }
+}
+
+@keyframes draw {
+  0% {
+    stroke-dashoffset: 1.001;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes stream {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  1%,
+  97% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes pool {
+  from {
+    scale: 0;
+  }
+}
+
+@keyframes bulb {
+  0% {
+    translate: 0 var(--drop);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+
+@keyframes gloss {
+  from {
+    transform: translateX(-160%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+
+@keyframes fall {
+  0% {
+    translate: 0 -520px;
+    animation-timing-function: ease-in;
+  }
+  78% {
+    translate: 0 0;
+    animation-timing-function: ease-out;
+  }
+  89% {
+    translate: 0 -12px;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+
+@keyframes lift {
+  to {
+    translate: -9% -13%;
+    rotate: -8deg;
+    scale: 1.55;
+  }
+}
+
+/* In from the right, open, then closing on the piece. */
+@keyframes stick-back {
+  0% {
+    transform: translate(95%, -60%) rotate(-4deg);
+  }
+  75% {
+    transform: translate(0, -7%) rotate(-4deg);
+  }
+}
+
+@keyframes stick-front {
+  0% {
+    transform: translate(95%, -30%) rotate(4deg);
+  }
+  75% {
+    transform: translate(0, 7%) rotate(4deg);
+  }
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(38%) scale(0.7, 0.6);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-26%) scale(1.25, 1.15);
+    opacity: 0;
+  }
+}
+
+/* A number, so the group planner's seats can fill one by one. */
+@property --n {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+/*
+ * Scroll animations write their duration as var(--by-scroll). With a plain "auto" the CSS
+ * minifier folds animation-timeline into the animation shorthand, which browsers reject,
+ * and the effect is gone in production only.
+ */
+:root {
+  --by-scroll: auto;
+
+  /* What covers the top and bottom of the screen: the header, and on phones the action bar. */
+  --covered: 72px 88px;
+  --in-view: view(72px 88px);
+
+  @media (width >= 40rem) {
+    --covered: 80px 0px;
+    --in-view: view(80px 0px);
+  }
+}
+
+[data-ticker]:not([data-paused]) [data-icon='play'],
+[data-ticker][data-paused] [data-icon='pause'] {
+  display: none;
+}
+
+/* Parts that exist only for the motion are not there without it. */
+[data-extra],
+[data-dwell] {
+  display: none;
+}
+
+[data-scene] {
+  --sauce: color-mix(in oklab, var(--color-salmon-400) 40%, var(--color-tamago-500));
+}
+
+[data-scene='pour'] {
+  --focus: 55% 45%;
+  --push: 1.14;
+}
+
+[data-scene='lift'] {
+  --push: 1;
+}
+
+[data-scene='rain'] {
+  --focus: 52% 56%;
+  --push: 1.5;
+}
+
+[data-scene='steam'] {
+  --focus: 52% 50%;
+  --push: 1.32;
+}
+
+[data-sauce] {
+  stroke: var(--sauce);
+}
+
+[data-sauce='drop'] {
+  fill: var(--sauce);
+  stroke: none;
+}
+
+/* Light that slides over the sauce, so it glistens. */
+[data-gloss] {
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, var(--color-neutral-50), transparent);
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  [data-letter] {
+    animation: letter-rise 0.7s cubic-bezier(0.2, 0.9, 0.25, 1.15) backwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+
+  [data-roll] {
+    animation: roll 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s backwards;
+  }
+
+  [data-ticker-track] {
+    animation: ticker var(--loop) linear infinite;
+  }
+
+  [data-ticker-pause] {
+    display: flex;
+  }
+
+  [data-paused] [data-ticker-track] {
+    animation-play-state: paused;
+  }
+
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    [data-settle] {
+      animation: settle var(--by-scroll) ease-out backwards;
+      animation-timeline: var(--in-view);
+      animation-range: entry 0% contain 30%;
+    }
+
+    /*
+     * Every scroll effect ends while its element is still fully in view, then rests, so
+     * nobody misses the result. That also means a visitor who jumps here from the menu
+     * sees prices and hours at rest, not moving.
+     *
+     * Sections.
+     */
+    [data-rise] {
+      view-timeline: --rise block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-rise-part] {
+      animation: rise var(--by-scroll) cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+      animation-timeline: --rise;
+      animation-range: entry calc(35% + var(--i) * 4%) contain calc(6% + var(--i) * 2%);
+    }
+
+    [data-serve] {
+      animation: serve var(--by-scroll) ease-out backwards;
+      animation-timeline: var(--in-view);
+      animation-range: entry 0% contain 14%;
+    }
+
+    [data-float] {
+      animation: float var(--by-scroll) ease-out both;
+      animation-timeline: var(--in-view);
+      animation-range: cover 0% contain 30%;
+    }
+
+    [data-turn] {
+      animation: turn var(--by-scroll) ease-out both;
+      animation-timeline: var(--in-view);
+      animation-range: cover 0% contain 40%;
+    }
+
+    [data-list] {
+      view-timeline: --list block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-list] li {
+      animation: serve var(--by-scroll) ease-out backwards;
+      animation-timeline: --list;
+      animation-range: entry calc(var(--i) * 10%) contain calc(4% + var(--i) * 2.5%);
+    }
+
+    [data-plate] {
+      animation: plate var(--by-scroll) cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+      animation-timeline: var(--in-view);
+      animation-range: cover 0% contain calc(8% + var(--i) * 2.5%);
+    }
+
+    [data-window] {
+      animation: window var(--by-scroll) ease-in-out backwards;
+      animation-timeline: var(--in-view);
+      animation-range: entry 15% entry 97%;
+    }
+
+    [data-window='corner'] {
+      animation-range: entry 0% contain 18%;
+    }
+
+    [data-window] img {
+      animation: zoom-out var(--by-scroll) ease-out both;
+      animation-timeline: var(--in-view);
+      animation-range: entry 0% entry 98%;
+    }
+
+    [data-petal] {
+      animation: petal var(--by-scroll) linear both;
+      animation-timeline: var(--in-view);
+      animation-range: contain 50% contain 110%;
+    }
+
+    /* The seats fill up to the starting number. Once the visitor uses the slider, it is theirs. */
+    [data-group-planner]:not([data-used]) [data-seats] {
+      animation: seats var(--by-scroll) linear backwards;
+      animation-timeline: var(--in-view);
+      animation-range: entry 20% contain 12%;
+    }
+
+    [data-box] {
+      view-timeline: --order block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-drop] {
+      animation: drop var(--by-scroll) ease-in both;
+      animation-timeline: --order;
+      animation-range: entry calc(55% + var(--i) * 15%) contain calc(8% + var(--i) * 12%);
+    }
+
+    [data-hours] tr {
+      animation: day var(--by-scroll) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+      animation-timeline: var(--in-view);
+      animation-range: cover 0% contain 3%;
+    }
+
+    [data-closing] {
+      view-timeline: --closing block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-closing-roll] {
+      animation: closing-roll var(--by-scroll) cubic-bezier(0.2, 0.6, 0.3, 1) backwards;
+      animation-timeline: --closing;
+      animation-range: entry 0% contain 22%;
+    }
+
+    [data-stamp] {
+      animation: stamp var(--by-scroll) ease-in backwards;
+      animation-timeline: var(--in-view);
+      animation-range: contain 4% contain 22%;
+    }
+
+    /*
+     * Food scenes (FoodScene.astro). Each part has --at and --to, its share of the scene.
+     * On phones a scene follows its own photo. On large screens the menu panels stick, so
+     * it follows the [data-dwell] spacer after the panel, which also keeps the panel in
+     * view until the scene is done.
+     */
+    [data-extra] {
+      display: block;
+    }
+
+    [data-scene] {
+      --start: -30%;
+      --length: 75%;
+      view-timeline: var(--scene) block;
+      view-timeline-inset: var(--covered);
+    }
+
+    [data-scene] :is([data-push], [data-draw] path, [data-stream], [data-pool], [data-bulb], [data-dim], [data-gloss], [data-fall], [data-lift], [data-stick], [data-steam]) {
+      animation: var(--move) var(--by-scroll) linear both;
+      animation-timeline: var(--scene);
+      animation-range: contain calc(var(--start) + var(--at, 0) * var(--length)) contain calc(var(--start) + var(--to, 1) * var(--length));
+    }
+
+    /* The hero photo is there on arrival, so its scene is timed back from the header. */
+    [data-scene][data-follow='page'] {
+      --end: 135px;
+      --run: 260px;
+      view-timeline: --page block;
+      view-timeline-inset: 0px;
+    }
+
+    [data-scene][data-follow='page'] :is([data-push], [data-draw] path, [data-stream], [data-pool], [data-bulb]) {
+      animation-timeline: --page;
+      animation-range: exit calc(var(--at, 0) * var(--run) - var(--run) - var(--end)) exit calc(var(--to, 1) * var(--run) - var(--run) - var(--end));
+    }
+
+    @media (width >= 64rem) {
+      /* Panels stick here, so their parts follow the spacer too. */
+      [data-scene]:not([data-follow='page']) :is([data-push], [data-dim], [data-gloss], [data-fall], [data-lift], [data-stick], [data-steam]) {
+        animation-range: cover calc(var(--start) + var(--at, 0) * var(--length)) cover calc(var(--start) + var(--to, 1) * var(--length));
+      }
+
+      [data-float],
+      [data-turn] {
+        animation-timeline: var(--scene);
+        animation-range: cover -60% cover 24%;
+      }
+
+      [data-list] li {
+        animation-timeline: var(--scene);
+        animation-range: cover calc(-38% + var(--i) * 4%) cover calc(-20% + var(--i) * 4%);
+      }
+
+      [data-dwell] {
+        display: block;
+        height: 55svh;
+        view-timeline: var(--scene) block;
+      }
+
+      [data-scene] {
+        --start: -12%;
+        --length: 38%;
+        view-timeline: none;
+      }
+
+      [data-scene][data-follow='page'] {
+        --end: 140px;
+        --run: 300px;
+        view-timeline: --page block;
+      }
+    }
+
+    [data-push] {
+      --move: push;
+      transform-origin: var(--focus, 50% 50%);
+    }
+
+    [data-draw] path {
+      --move: draw;
+      stroke-dasharray: 1 2;
+    }
+
+    [data-stream] {
+      --move: stream;
+      offset-rotate: 0deg;
+      offset-anchor: 0 0;
+    }
+
+    [data-pool] {
+      --move: pool;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    [data-bulb] {
+      --move: bulb;
+    }
+
+    [data-dim] {
+      --move: dim;
+    }
+
+    [data-gloss] {
+      --move: gloss;
+    }
+
+    [data-fall] {
+      --move: fall;
+    }
+
+    [data-lift] {
+      --move: lift;
+    }
+
+    [data-stick='back'] {
+      --move: stick-back;
+    }
+
+    [data-stick='front'] {
+      --move: stick-front;
+    }
+
+    [data-steam] {
+      --move: steam;
+    }
   }
 }
 

@@ -2,65 +2,72 @@
 import { getNavigation, getSiteSettings } from '../../lib/keystatic';
 import { isAiCopilotEnabled } from '../../lib/ai/env';
 import { cmsEntryPath, cmsMode } from '../../lib/security/cms';
-import Button from '../atoms/Button.astro';
-import StatusDot from '../atoms/StatusDot.astro';
 import Container from '../atoms/Container.astro';
 import Brand from '../molecules/Brand.astro';
+import BookingActions from './BookingActions.astro';
 
-const navigation = await getNavigation();
-const siteSettings = await getSiteSettings();
+const [navigation, siteSettings] = await Promise.all([getNavigation(), getSiteSettings()]);
 // CMS links show only on Copilot-enabled deployments, and only when the CMS is reachable.
-const showCmsBadge = isAiCopilotEnabled() && cmsMode() !== 'disabled';
-const cmsHref = cmsEntryPath();
-
-const agencyName = siteSettings?.agencyName || 'Standard Agency';
-const navLinks = navigation?.links || [
-  { label: 'Services', href: '/#services' },
-  { label: 'Work', href: '/#work' },
-  { label: 'Pricing', href: '/#pricing' },
-  { label: 'Contact', href: '/#contact' },
-];
-
-const ctaButton = navigation?.ctaButton || {
-  label: 'Start Project',
-  href: '/#contact',
-};
+const showCms = isAiCopilotEnabled() && cmsMode() !== 'disabled';
+const links = navigation?.links ?? [];
 ---
 
-<header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-neutral-200/80">
+<header class="sticky top-0 z-40 bg-neutral-950 text-neutral-50">
   <Container>
-    <div class="flex items-center justify-between h-16 sm:h-20">
-      <div class="flex items-center gap-8">
-        <Brand name={agencyName} href="/" />
+    <div class="flex h-18 items-center justify-between gap-4 sm:h-20">
+      <Brand name={siteSettings?.agencyName || 'Tokyo Lounge'} href="/" />
 
-        <nav aria-label="Main" class="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="text-sm font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-      </div>
-
-      <div class="flex items-center gap-3">
-        {showCmsBadge && (
-          <a
-            href={cmsHref}
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-semibold bg-neutral-100 text-neutral-700 hover:bg-neutral-200 border border-neutral-300 transition-colors"
-            title="Open Keystatic Visual CMS"
-          >
-            <StatusDot size="sm" />
-            Keystatic CMS
+      <nav aria-label="Hoofdmenu" class="hidden items-center gap-1 lg:flex">
+        {links.map((link) => (
+          <a href={link.href} class="flex min-h-11 items-center px-3 font-bold decoration-tamago-400 decoration-4 underline-offset-8 hover:underline">
+            {link.label}
           </a>
+        ))}
+        {showCms && (
+          <a href={cmsEntryPath()} class="flex min-h-11 items-center px-3 text-sm text-neutral-300 underline underline-offset-4 hover:text-neutral-50">CMS</a>
         )}
+      </nav>
 
-        <Button href={ctaButton.href} size="sm" class="hidden sm:inline-flex">
-          {ctaButton.label}
-        </Button>
+      <div class="flex items-center gap-2">
+        <BookingActions size="sm" orderVariant="inverse-muted" class="hidden flex-nowrap sm:flex" />
+        <button
+          type="button"
+          popovertarget="mobiel-menu"
+          class="min-h-11 rounded-full border-2 border-neutral-50 px-5 font-black hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-200 lg:hidden"
+        >
+          Menu
+        </button>
       </div>
     </div>
   </Container>
 </header>
+
+<div id="mobiel-menu" popover class="fixed inset-0 m-0 size-full max-h-none max-w-none bg-brand-600 p-4 text-neutral-50 sm:p-6">
+  <div class="flex justify-end">
+    <button
+      type="button"
+      popovertarget="mobiel-menu"
+      popovertargetaction="hide"
+      class="min-h-11 rounded-full bg-neutral-50 px-5 font-black text-neutral-950 hover:bg-neutral-200 active:bg-neutral-300"
+    >
+      Sluiten
+    </button>
+  </div>
+  <nav aria-label="Mobiel menu" class="mt-6">
+    <ul>
+      {links.map((link) => (
+        <li>
+          <a href={link.href} class="block py-3 font-display text-[clamp(1.75rem,9vw,3rem)] leading-tight hover:underline">{link.label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  // An anchor link keeps the page, so the menu has to close itself.
+  const menu = document.querySelector<HTMLElement>('#mobiel-menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.hidePopover();
+  });
+</script>

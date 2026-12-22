@@ -1,0 +1,16 @@
+// Cloudflare Workers settings. How to deploy: docs/DEPLOY_CLOUDFLARE.md
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tokyolounge-tiel",
+  "send_metrics": false,
+  "compatibility_date": "2026-12-22",
+  // No server code: the Worker only serves the built files.
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "404-page"
+  },
+  // The test address, <name>.<account>.workers.dev.
+  "workers_dev": true
+  // Going live: add a comma above and turn this on once the domain is in Cloudflare.
+  // "routes": [{ "pattern": "tokyolounge-tiel.nl", "custom_domain": true }]
+}

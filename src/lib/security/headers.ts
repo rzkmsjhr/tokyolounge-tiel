@@ -28,8 +28,13 @@ export interface SecurityOptions {
     googleAnalytics: boolean;
     cookieYes: boolean;
     turnstile: boolean;
+    /** The Hisight booking widget in ReservationDialog. */
+    reservation: boolean;
   };
 }
+
+/** Must match the origin of "Link voor reserveren" in the CMS (Restaurantgegevens). */
+const RESERVATION_ORIGIN = 'https://reservation.hisight.nl';
 
 const JS_TYPES = new Set(['', 'module', 'text/javascript', 'application/javascript']);
 
@@ -48,7 +53,8 @@ export function inlineScriptHashes(html: string): string[] {
 }
 
 function pageCsp(o: SecurityOptions): string {
-  const { googleAnalytics: ga, cookieYes: cy, turnstile: ts } = o.thirdParty;
+  const { googleAnalytics: ga, cookieYes: cy, turnstile: ts, reservation } = o.thirdParty;
+  const frames = [...(ts ? ['https://challenges.cloudflare.com'] : []), ...(reservation ? [RESERVATION_ORIGIN] : [])];
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     'script-src': [
@@ -66,7 +72,7 @@ function pageCsp(o: SecurityOptions): string {
       ...(ga ? ['https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'] : []),
       ...(cy ? ['https://*.cookieyes.com', 'https://cdn-cookieyes.com'] : []),
     ],
-    'frame-src': ts ? ['https://challenges.cloudflare.com'] : ["'none'"],
+    'frame-src': frames.length ? frames : ["'none'"],
     'frame-ancestors': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],
@@ -116,5 +122,6 @@ export function thirdPartyFromEnv(env: Record<string, string | undefined>): Secu
     googleAnalytics: /^G-[A-Z0-9]+$/.test(env.PUBLIC_GA_ID ?? ''),
     cookieYes: /^[a-zA-Z0-9]+$/.test(env.PUBLIC_COOKIEYES_ID ?? ''),
     turnstile: !!env.PUBLIC_TURNSTILE_SITE_KEY,
+    reservation: !['false', '0'].includes(env.PUBLIC_RESERVATION_EMBED ?? ''),
   };
 }

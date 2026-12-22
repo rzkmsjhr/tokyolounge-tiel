@@ -1,0 +1,102 @@
+---
+/**
+ * One full-color panel per part of the menu. On large screens the panels stick and slide
+ * over each other like plates being stacked. On phones they simply follow each other.
+ */
+import Button from '../atoms/Button.astro';
+import Container from '../atoms/Container.astro';
+import Heading from '../atoms/Heading.astro';
+import RiseText from '../atoms/RiseText.astro';
+import SushiArt, { type SushiName } from '../atoms/SushiArt.astro';
+import Text from '../atoms/Text.astro';
+import FoodScene from '../molecules/FoodScene.astro';
+import { cn, cva } from '../../lib/cn';
+
+interface Panel {
+  name: string;
+  japanese?: string;
+  description?: string;
+  dishes?: string;
+  photo?: string | null;
+  photoAlt?: string;
+  art?: SushiName | '';
+  tone?: 'blossom' | 'tamago' | 'brand' | 'inverse';
+}
+
+interface Props {
+  heading: string;
+  description?: string;
+  items?: readonly Panel[];
+  menuLabel?: string;
+  menuFile?: string;
+}
+
+const { heading, description, items = [], menuLabel, menuFile } = Astro.props;
+
+const panel = cva('overflow-clip lg:sticky lg:top-20', {
+  variants: {
+    tone: {
+      blossom: 'bg-blossom-300 text-neutral-950',
+      tamago: 'bg-tamago-400 text-neutral-950',
+      brand: 'bg-brand-600 text-neutral-50',
+      inverse: 'bg-neutral-950 text-neutral-50',
+    },
+  },
+});
+const ghost = cva('', {
+  variants: {
+    tone: { blossom: 'text-blossom-200', tamago: 'text-tamago-300', brand: 'text-brand-700', inverse: 'text-neutral-800' },
+  },
+});
+---
+
+<section id="menu" class="bg-neutral-50 text-neutral-950">
+  <Container class="grid gap-6 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
+    <Heading class="lg:col-span-8"><RiseText text={heading} /></Heading>
+    <div class="flex flex-col items-start gap-6 lg:col-span-4">
+      {description && <Text size="lead" tone="muted" data-serve>{description}</Text>}
+      {menuLabel && menuFile && <Button href={menuFile} variant="secondary" target="_blank">{menuLabel}</Button>}
+    </div>
+  </Container>
+
+  <div style={`timeline-scope:${items.map((_, i) => `--scene-${i}`).join()}`}>
+    {items.map((item, i) => (
+      <>
+      <article class={panel({ tone: item.tone })} style={`--scene:--scene-${i}`}>
+        <Container class="relative grid items-center gap-8 py-14 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-12 lg:py-10">
+          <span
+            aria-hidden="true"
+            lang="ja"
+            data-float
+            class={cn('pointer-events-none absolute top-6 right-3 font-display text-[clamp(4rem,11vw,9rem)] leading-none [writing-mode:vertical-rl]', ghost({ tone: item.tone }))}
+          >
+            {item.japanese}
+          </span>
+
+          <div class={cn('relative z-10 lg:col-span-6', i % 2 === 1 && 'lg:order-2 lg:col-start-7')}>
+            <Heading as="h3" size="2xl" tone="inherit"><RiseText text={item.name} by="letter" /></Heading>
+            {item.description && <Text size="lead" tone="inherit" class="mt-5 max-w-[36ch] font-bold">{item.description}</Text>}
+            <ul class="mt-6 grid gap-x-8 sm:grid-cols-2" data-list>
+              {(item.dishes ?? '').split('\n').filter(Boolean).map((dish, d) => (
+                <li style={`--i:${d}`} class="border-b-2 border-current py-2.5 text-lg font-bold">{dish}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div class={cn('relative z-10 mx-auto w-full max-w-md lg:col-span-5', i % 2 === 1 ? 'lg:order-1' : 'lg:col-start-8')}>
+            {item.photo ? (
+              <>
+                <FoodScene src={item.photo} alt={item.photoAlt ?? ''} sizes="(min-width: 1024px) 448px, 90vw" />
+                {item.art && <SushiArt name={item.art} class="absolute -bottom-6 -left-2 size-32 -rotate-12 sm:size-44 lg:-left-12" />}
+              </>
+            ) : (
+              item.art && <div data-turn><SushiArt name={item.art} class="mx-auto aspect-square w-full" /></div>
+            )}
+          </div>
+        </Container>
+      </article>
+      <div data-dwell style={`--scene:--scene-${i}`} />
+      </>
+    ))}
+  </div>
+</section>

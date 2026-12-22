@@ -11,6 +11,7 @@ What the starter protects against, how each layer works, and what to configure p
 | `CMS_PATH` | build **and** runtime | Secret entry path for the CMS on a live site, e.g. `studio-8f3k2q` (8+ URL-safe characters, one segment, with or without a leading `/`). |
 | `KEYSTATIC_STORAGE_KIND` | runtime | Must be `github` (or `cloud`) for any live CMS. `local` is refused on production. |
 | `PUBLIC_TURNSTILE_SITE_KEY` | build | Cloudflare Turnstile widget key. |
+| `PUBLIC_RESERVATION_EMBED` | build | `true` (default) allows the Hisight booking iframe in the CSP. `false` removes it and the buttons open a new tab. |
 | `TURNSTILE_SECRET_KEY` | runtime (secret) | Turnstile server verification. When unset, verification is skipped (local dev). |
 | `TRUST_PROXY` | runtime | `true` only behind a reverse proxy or CDN, so rate limits use `X-Forwarded-For` / `CF-Connecting-IP`. |
 | `SITE_URL` | build | Also the allowed origin for API requests (CSRF check). Must match the public URL. |
@@ -117,7 +118,7 @@ The **CMS** gets a minimal CSP (`frame-ancestors 'none'; base-uri 'self'; object
 
 **Adding a third-party script** (chat widget, map, pixel): add its hosts in `src/lib/security/headers.ts` behind an env flag, as GA and CookieYes are. Inline snippets are hashed automatically. Check the browser console for CSP violations after deploying.
 
-**Other hosts:** on Netlify, Vercel, or Cloudflare, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy.
+**Other hosts:** on Netlify, Vercel, or Cloudflare, or behind Nginx, convert `dist/_headers.json` to that platform's header config, or set the same headers on the proxy. For Cloudflare Workers, `src/integrations/cloudflare-assets.ts` does this (`docs/DEPLOY_CLOUDFLARE.md`).
 
 **Verify:** run [securityheaders.com](https://securityheaders.com) on the deployed URL (target: A). Then open DevTools → Console on home, an inner page, and with the cookie banner open: there should be no CSP violations.
 

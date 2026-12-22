@@ -1,0 +1,139 @@
+---
+/**
+ * Atom: the site's own food drawings. Flat shapes in the token colors, all on a
+ * 200 × 200 grid. Each one stands for a dish on the Tokyo Lounge menu, so use them
+ * next to that dish, or as the round letter O. Always decorative: the text says it too.
+ */
+export type SushiName =
+  | 'maki-zalm'
+  | 'maki-komkommer'
+  | 'maki-tonijn'
+  | 'california'
+  | 'nigiri'
+  | 'tamago'
+  | 'gunkan'
+  | 'yakitori'
+  | 'afhaaldoos';
+
+interface Props {
+  name: SushiName;
+  class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+const ring = (count: number, radius: number, offset = 0) =>
+  Array.from({ length: count }, (_, i) => {
+    const angle = ((i + offset) / count) * Math.PI * 2;
+    return { x: +(100 + Math.cos(angle) * radius).toFixed(1), y: +(100 + Math.sin(angle) * radius).toFixed(1), deg: Math.round((angle * 180) / Math.PI) };
+  });
+
+const grains = [...ring(13, 70), ...ring(10, 55, 0.5)];
+const roe = [...ring(30, 90), ...ring(26, 80, 0.5)];
+const isMaki = name.startsWith('maki');
+---
+
+<svg viewBox="0 0 200 200" overflow="visible" class={className} aria-hidden="true" focusable="false">
+  {isMaki && (
+    <>
+      <circle cx="100" cy="100" r="98" class="fill-neutral-950" />
+      <circle cx="100" cy="100" r="83" class="fill-neutral-50" />
+      {grains.map((g, i) => (
+        <ellipse cx={g.x} cy={g.y} rx="8" ry="3.6" transform={`rotate(${g.deg + (i % 3) * 40} ${g.x} ${g.y})`} class="fill-neutral-200" />
+      ))}
+    </>
+  )}
+  {name === 'maki-zalm' && (
+    <g transform="rotate(-14 100 100)">
+      <rect x="62" y="64" width="76" height="72" rx="20" class="fill-salmon-400" />
+      <path d="M72 116 98 66M92 134 128 70M118 135 137 100" class="stroke-salmon-200" stroke-width="7" stroke-linecap="round" fill="none" />
+    </g>
+  )}
+  {name === 'maki-tonijn' && (
+    <g transform="rotate(12 100 100)">
+      <rect x="62" y="64" width="76" height="72" rx="18" class="fill-brand-500" />
+      <path d="M74 82h38M86 100h40M74 118h30" class="stroke-brand-300" stroke-width="6" stroke-linecap="round" fill="none" />
+    </g>
+  )}
+  {name === 'maki-komkommer' && (
+    <>
+      <circle cx="100" cy="100" r="40" class="fill-wasabi-500" />
+      <circle cx="100" cy="100" r="32" class="fill-wasabi-300" />
+      {ring(7, 17).map((s) => (
+        <ellipse cx={s.x} cy={s.y} rx="7" ry="3" transform={`rotate(${s.deg} ${s.x} ${s.y})`} class="fill-neutral-50" />
+      ))}
+    </>
+  )}
+  {name === 'california' && (
+    <>
+      <circle cx="100" cy="100" r="92" class="fill-salmon-500" />
+      {roe.map((r) => <circle cx={r.x} cy={r.y} r="8" class="fill-salmon-400" />)}
+      {roe.map((r) => <circle cx={r.x - 2} cy={r.y - 2} r="2.4" class="fill-salmon-200" />)}
+      <circle cx="100" cy="100" r="74" class="fill-neutral-50" />
+      {ring(12, 63).map((g, i) => (
+        <ellipse cx={g.x} cy={g.y} rx="7" ry="3.2" transform={`rotate(${g.deg + (i % 3) * 45} ${g.x} ${g.y})`} class="fill-neutral-200" />
+      ))}
+      <circle cx="100" cy="100" r="51" class="fill-neutral-950" />
+      <path d="M100 100V56a44 44 0 0 1 38 66z" class="fill-wasabi-400" />
+      <path d="M100 100l38 22a44 44 0 0 1-76 0z" class="fill-brand-400" />
+      <path d="M100 100 62 122a44 44 0 0 1 38-66z" class="fill-tamago-300" />
+      <path d="M100 54v46l40 23M100 100l-40 23" class="stroke-neutral-950" stroke-width="5" fill="none" />
+    </>
+  )}
+  {(name === 'nigiri' || name === 'tamago') && (
+    <>
+      <path d="M22 128c0-26 16-40 78-40s78 14 78 40-14 42-78 42-78-16-78-42z" class="fill-neutral-50" />
+      <path d="M44 146l12 5M72 154l13-2M104 157l13 2M134 150l12-5M58 134l11-3M150 133l10 3" class="stroke-neutral-300" stroke-width="6" stroke-linecap="round" />
+    </>
+  )}
+  {name === 'nigiri' && (
+    <>
+      <path d="M8 118C14 68 52 38 108 38c50 0 80 30 84 74 1 14-12 16-22 10-34-20-94-22-138 4-12 7-26 6-24-8z" class="fill-salmon-400" />
+      <path d="M42 104c4-24 16-40 34-50M78 92c4-20 14-36 32-46M114 88c2-16 10-28 26-34M148 94c1-10 6-18 16-22" class="stroke-salmon-200" stroke-width="8" stroke-linecap="round" fill="none" />
+    </>
+  )}
+  {name === 'tamago' && (
+    <>
+      <path d="M14 104c0-34 8-56 24-58 34-5 90-5 124 0 16 2 24 24 24 58 0 10-8 12-18 10-40-8-96-8-136 0-10 2-18 0-18-10z" class="fill-tamago-400" />
+      <path d="M34 74c40-8 92-8 132 0M30 92c42-9 98-9 140 0" class="stroke-tamago-200" stroke-width="6" stroke-linecap="round" fill="none" />
+      <path d="M82 41h36v129H82z" class="fill-neutral-950" />
+    </>
+  )}
+  {name === 'gunkan' && (
+    <>
+      <path d="M22 88h156v60c0 20-34 32-78 32s-78-12-78-32z" class="fill-neutral-950" />
+      <ellipse cx="100" cy="88" rx="78" ry="30" class="fill-neutral-50" />
+      {[[52, 78], [76, 88], [100, 92], [124, 88], [148, 78], [64, 60], [88, 68], [112, 68], [136, 60], [78, 44], [100, 48], [122, 44]].map(([x, y]) => (
+        <>
+          <circle cx={x} cy={y} r="17" class="fill-salmon-500" />
+          <circle cx={x - 5} cy={y - 5} r="5" class="fill-salmon-200" />
+        </>
+      ))}
+    </>
+  )}
+  {name === 'yakitori' && (
+    <g transform="rotate(-38 100 100)">
+      {[62, 138].map((y, row) => (
+        <>
+          <path d={`M-22 ${y}h244`} class="stroke-tamago-200" stroke-width="7" stroke-linecap="round" />
+          {[0, 1, 2, 3].map((i) => (
+            <>
+              <rect x={14 + i * 40 + row * 6} y={y - 27} width="37" height="54" rx="13" class={(i + row) % 2 ? 'fill-salmon-500' : 'fill-brand-900'} />
+              <path d={`M${24 + i * 40 + row * 6} ${y - 14}h15`} class="stroke-salmon-200" stroke-width="5" stroke-linecap="round" />
+            </>
+          ))}
+        </>
+      ))}
+    </g>
+  )}
+  {name === 'afhaaldoos' && (
+    <>
+      <path d="M58 60C58 6 142 6 142 60" class="stroke-neutral-950" stroke-width="7" fill="none" />
+      <path d="M24 62h152l-20 122H44z" class="fill-neutral-50" />
+      <path d="M24 62 60 36h80l36 26z" class="fill-neutral-200" />
+      <circle cx="100" cy="122" r="36" class="fill-neutral-950" />
+      <circle cx="100" cy="122" r="29" class="fill-neutral-50" />
+      <rect x="86" y="108" width="28" height="28" rx="8" class="fill-salmon-400" transform="rotate(-14 100 122)" />
+    </>
+  )}
+</svg>

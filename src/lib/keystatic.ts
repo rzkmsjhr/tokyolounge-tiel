@@ -6,13 +6,13 @@ export const reader = createReader(process.cwd(), keystaticConfig);
 export type PageSection = {
   discriminant:
     | 'hero'
-    | 'services'
-    | 'features'
-    | 'stats'
-    | 'caseStudies'
-    | 'testimonials'
-    | 'pricing'
-    | 'ctaBanner'
+    | 'ticker'
+    | 'menuPanels'
+    | 'prices'
+    | 'restaurant'
+    | 'groups'
+    | 'takeaway'
+    | 'visit'
     | 'richText';
   value: Record<string, any>;
 };

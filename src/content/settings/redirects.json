@@ -1,8 +1,33 @@
 {
   "rules": [
     {
-      "from": "/old-contact",
-      "to": "/contact",
+      "from": "/concept",
+      "to": "/#prijzen",
+      "permanent": true
+    },
+    {
+      "from": "/restaurant",
+      "to": "/#groepen",
+      "permanent": true
+    },
+    {
+      "from": "/prijzen",
+      "to": "/#prijzen",
+      "permanent": true
+    },
+    {
+      "from": "/menulijst",
+      "to": "/#menu",
+      "permanent": true
+    },
+    {
+      "from": "/impressies",
+      "to": "/#restaurant",
+      "permanent": true
+    },
+    {
+      "from": "/contact",
+      "to": "/#openingstijden",
       "permanent": true
     }
   ]

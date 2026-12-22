@@ -8,25 +8,29 @@
  *  - inverse        white fill, for dark backgrounds
  *  - inverse-muted  dark outlined, for dark backgrounds
  *  - brand          brand fill, for featured or highlighted cards
+ *  - accent         tamago yellow, reserved for booking a table
+ *
+ * Boxed buttons are pills: the circle is the site's motif. Panels stay square.
  *  - link           text link with an underline, no box
  */
 import type { HTMLAttributes } from 'astro/types';
 import { cn, cva, type VariantProps } from '../../lib/cn';
 
 // Exported so it sits next to buttonVariants: Astro hoists exports out of the frontmatter.
-export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand')[] = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand'];
+export const boxed: ('primary' | 'secondary' | 'inverse' | 'inverse-muted' | 'brand' | 'accent')[] = ['primary', 'secondary', 'inverse', 'inverse-muted', 'brand', 'accent'];
 
 export const buttonVariants = cva('items-center justify-center transition-colors', {
   variants: {
     variant: {
-      primary: 'text-white bg-neutral-900 hover:bg-neutral-800 shadow-xs',
-      secondary: 'text-neutral-700 hover:text-neutral-900 bg-white hover:bg-neutral-50 border border-neutral-300',
-      inverse: 'text-neutral-900 bg-white hover:bg-neutral-100',
-      'inverse-muted': 'text-neutral-300 hover:text-white bg-neutral-800 hover:bg-neutral-700 border border-neutral-700',
-      brand: 'text-white bg-brand-600 hover:bg-brand-500 shadow-xs',
-      link: 'text-sm font-bold text-neutral-900 underline underline-offset-4 hover:text-brand-600',
+      primary: 'text-neutral-50 bg-neutral-950 hover:bg-neutral-800 active:bg-neutral-700',
+      secondary: 'text-neutral-950 border-2 border-neutral-950 hover:bg-neutral-950 hover:text-neutral-50 active:bg-neutral-800',
+      inverse: 'text-neutral-950 bg-neutral-50 hover:bg-neutral-200 active:bg-neutral-300',
+      'inverse-muted': 'text-neutral-50 border-2 border-neutral-50 hover:bg-neutral-50 hover:text-neutral-950 active:bg-neutral-200',
+      brand: 'text-neutral-50 bg-brand-600 hover:bg-brand-700 active:bg-brand-800',
+      accent: 'text-neutral-950 bg-tamago-400 hover:bg-tamago-300 active:bg-tamago-500',
+      link: 'font-bold underline decoration-2 underline-offset-4 hover:decoration-4',
     },
-    size: { sm: '', md: '' },
+    size: { sm: '', md: '', lg: '' },
     block: {
       true: 'flex w-full text-center',
       false: 'inline-flex',
@@ -34,9 +38,10 @@ export const buttonVariants = cva('items-center justify-center transition-colors
   },
   // Size only applies to boxed buttons; a link keeps the surrounding text rhythm.
   compoundVariants: [
-    { variant: boxed, class: 'font-semibold rounded-lg' },
-    { variant: boxed, size: 'sm', class: 'px-4 py-2 text-xs sm:text-sm' },
-    { variant: boxed, size: 'md', class: 'px-6 py-3.5 text-sm' },
+    { variant: boxed, class: 'font-black rounded-full whitespace-nowrap' },
+    { variant: boxed, size: 'sm', class: 'min-h-11 px-5 text-base' },
+    { variant: boxed, size: 'md', class: 'min-h-12 px-6 text-base' },
+    { variant: boxed, size: 'lg', class: 'min-h-14 px-8 text-lg sm:min-h-16 sm:px-10 sm:text-xl' },
   ],
   defaultVariants: { variant: 'primary', size: 'md', block: false },
 });

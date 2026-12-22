@@ -1,10 +1,60 @@
 {
-  "agencyName": "Standard Agency",
-  "tagline": "Digital systems and bespoke product engineering.",
-  "contactEmail": "hello@standardagency.dev",
-  "contactPhone": "+1 (555) 234-5678",
-  "location": "San Francisco & Remote",
-  "siteDescription": "Standard Agency builds fast, Git-backed marketing sites and web platforms with Astro and Keystatic CMS.",
-  "defaultOgImage": "",
-  "socialProfiles": []
+  "agencyName": "Tokyo Lounge",
+  "tagline": "All you can eat sushi & grill in Tiel",
+  "contactEmail": "info@tokyolounge.nl",
+  "contactPhone": "0344 683 777",
+  "location": "Kleibergsestraat 6, 4001 LE Tiel",
+  "siteDescription": "Tokyo Lounge is een Japans restaurant in Tiel met all you can eat sushi & grill, meer dan 160 zitplaatsen en afhaalmaaltijden die u online bestelt.",
+  "defaultOgImage": "/og-tokyo-lounge.jpg",
+  "socialProfiles": [
+    "https://www.facebook.com/japansrestauranttiel/",
+    "https://www.instagram.com/explore/locations/238199598/tokyo-lounge-het-japanse-restaurant-in-tiel/"
+  ],
+  "street": "Kleibergsestraat 6",
+  "postalCode": "4001 LE",
+  "city": "Tiel",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Tokyo+Lounge+Kleibergsestraat+6+4001+LE+Tiel",
+  "reservationUrl": "https://reservation.hisight.nl/?token=c462a7ce9536c06d67af8eb2122e0996%3A379c70562426af1c0ff573643f340efaa1eb050fa627fd31756224d747256345",
+  "orderUrl": "https://foodtown.nl/tokyolounge/",
+  "openingHours": [
+    {
+      "day": "monday",
+      "opens": "",
+      "closes": ""
+    },
+    {
+      "day": "tuesday",
+      "opens": "16:30",
+      "closes": "22:00"
+    },
+    {
+      "day": "wednesday",
+      "opens": "16:30",
+      "closes": "22:00"
+    },
+    {
+      "day": "thursday",
+      "opens": "16:30",
+      "closes": "22:00"
+    },
+    {
+      "day": "friday",
+      "opens": "16:30",
+      "closes": "22:30"
+    },
+    {
+      "day": "saturday",
+      "opens": "16:30",
+      "closes": "22:30"
+    },
+    {
+      "day": "sunday",
+      "opens": "16:30",
+      "closes": "22:30"
+    }
+  ],
+  "closedNote": "Op feestdagen zijn we op maandag wel open.",
+  "kitchenNote": "De keuken sluit di t/m do om 21:45 en vr t/m zo om 22:15.",
+  "phoneNote": "Elke dag bereikbaar vanaf 13:00.",
+  "kvk": "55213480"
 }

@@ -1,0 +1,31 @@
+---
+/**
+ * Atom: text whose words (or letters) rise from behind their own line while it scrolls
+ * into view, like the hero headline. Put it inside a Heading. Screen readers get
+ * plain text, not loose letters. The motion is in global.css under "Sections".
+ */
+interface Props {
+  text: string;
+  by?: 'word' | 'letter';
+}
+
+const { text, by = 'word' } = Astro.props;
+const words = text.split(/\s+/).filter(Boolean);
+---
+
+{by === 'word' ? (
+  <span class="block" data-rise>
+    {words.map((word, i) => (
+      <><span class="-my-[0.14em] inline-block overflow-clip py-[0.14em] align-top"><span class="inline-block" data-rise-part style={`--i:${i}`}>{word}</span></span>{' '}</>
+    ))}
+  </span>
+) : (
+  <>
+    <span class="sr-only">{text}</span>
+    <span class="block whitespace-nowrap" data-rise aria-hidden="true">
+      {[...text].map((letter, i) => (
+        <span class="-my-[0.06em] inline-block overflow-clip py-[0.06em] align-top whitespace-pre"><span class="inline-block" data-rise-part style={`--i:${i}`}>{letter}</span></span>
+      ))}
+    </span>
+  </>
+)}

@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Container from '../components/atoms/Container.astro';
-import Eyebrow from '../components/atoms/Eyebrow.astro';
+import SushiArt from '../components/atoms/SushiArt.astro';
 import Heading from '../components/atoms/Heading.astro';
 import Text from '../components/atoms/Text.astro';
 import Button from '../components/atoms/Button.astro';
@@ -13,18 +13,18 @@ const showCmsLink = isAiCopilotEnabled() && cmsMode() !== 'disabled';
 const cmsHref = cmsEntryPath();
 ---
 
-<Layout title="Page Not Found | Standard Agency" noindex>
+<Layout title="Pagina niet gevonden | Tokyo Lounge" noindex>
   <Container width="prose" class="min-h-[60vh] flex items-center justify-center py-20">
     <div class="max-w-md mx-auto text-center">
-      <Eyebrow class="font-mono">Error 404</Eyebrow>
-      <Heading as="h1" size="xl" class="mt-2 mb-4">Page Not Found</Heading>
-      <Text size="sm" class="mb-8">
-        The page you are looking for does not exist or may have been renamed in Keystatic CMS.
+      <SushiArt name="maki-zalm" class="mx-auto mb-8 size-40" />
+      <Heading as="h1" size="xl" class="mb-4">Deze pagina is op</Heading>
+      <Text size="lead" class="mb-8">
+        De pagina bestaat niet of heeft een ander adres gekregen. Op de homepage vindt u het menu, de prijzen en de openingstijden.
       </Text>
       <div class="flex items-center justify-center gap-4">
-        <Button href="/" size="sm">Return Home</Button>
+        <Button href="/">Naar de homepage</Button>
         {showCmsLink && (
-          <Button href={cmsHref} variant="secondary" size="sm">Open Keystatic Admin</Button>
+          <Button href={cmsHref} variant="secondary" >Open het CMS</Button>
         )}
       </div>
     </div>

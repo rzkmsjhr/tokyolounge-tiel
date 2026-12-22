@@ -1,0 +1,192 @@
+---
+/**
+ * A round food photo that does something appetizing while the visitor scrolls: sauce
+ * pours, chopsticks lift a piece, tobiko rains down, steam rises. The scenes are drawn to
+ * fit one photo each, so they belong to the file name. Any other photo only zooms in.
+ * Without scroll-driven animations, or with reduced motion, this is just the photo.
+ * The motion itself is in global.css under "Food scenes".
+ */
+import { Image } from 'astro:assets';
+import plate from '../../assets/scenes/nigiri-bord.png';
+import salmon from '../../assets/scenes/nigiri-zalm.png';
+import { cn } from '../../lib/cn';
+import Photo from '../atoms/Photo.astro';
+
+interface Props {
+  src?: string | null;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  /** `page` follows the scroll from the top of the page, `view` follows `--scene`. */
+  follow?: 'page' | 'view';
+  class?: string;
+}
+
+const { src, alt, sizes, priority = false, follow = 'view', class: className } = Astro.props;
+
+const scenes = { 'dragon-roll.jpg': 'pour', 'nigiri.jpg': 'lift', 'uramaki.jpg': 'rain', 'wok.jpg': 'steam' } as const;
+const scene = scenes[(src ?? '').split('/').pop() as keyof typeof scenes] ?? 'zoom';
+
+/** When a part moves, as a share (0 to 1) of the whole scene. */
+const at = (from: number, to: number, more = '') => `--at:${from};--to:${to};${more}`;
+
+/** Looks random, but is the same in every build. */
+const scatter = (seed: number) => Math.abs(Math.sin(seed * 12.9898) * 43758.5453) % 1;
+
+// The drizzle swings across the roll, from its far end to the near one, and leaves a pool at each turn.
+const swings = 11;
+const turns = Array.from({ length: swings * 2 }, (_, i) => {
+  const along = i / (swings * 2 - 1);
+  const low = i % 2 === 1;
+  return {
+    x: Math.round(488 - 400 * along + (low ? 12 : 0) + scatter(i + 7) * 8),
+    y: Math.round((low ? 166 : 84) + (low ? 196 : 186) * along + (scatter(i + 31) - 0.5) * 22),
+    r: +((low ? 7.5 : 5.5) + scatter(i + 57) * 3).toFixed(1),
+    moment: along,
+  };
+});
+const drizzle = turns.map(({ x, y }, i) => (i === 0 ? `M${x} ${y}` : `S${x + 9} ${y} ${x} ${y}`)).join('');
+const drips = [
+  { x: 222, y: 512, length: 62, width: 13, from: 0.68, to: 0.94 },
+  { x: 281, y: 516, length: 134, width: 19, from: 0.46, to: 1 },
+  { x: 318, y: 508, length: 40, width: 11, from: 0.7, to: 0.9 },
+  { x: 352, y: 496, length: 88, width: 15, from: 0.54, to: 0.9 },
+];
+
+// Four tobiko rolls in the photo; every roe lands on top of one of them.
+const rolls = [[208, 272, 84, 34], [308, 270, 74, 36], [244, 316, 86, 44], [350, 318, 86, 46]];
+const roe = Array.from({ length: 56 }, (_, i) => {
+  const [x, y, w, h] = rolls[i % rolls.length];
+  const from = 0.02 + (i / 56) * 0.66;
+  return {
+    x: +(x + scatter(i + 1) * w).toFixed(1),
+    y: +(y + scatter(i + 101) * h).toFixed(1),
+    r: +(2.6 + scatter(i + 201) * 2.2).toFixed(1),
+    from: +from.toFixed(2),
+    to: +(from + 0.3).toFixed(2),
+  };
+});
+
+const wisps = [
+  { left: '18%', from: 0, to: 0.7, d: 'M50 200C10 160 92 128 50 88S74 30 48 0' },
+  { left: '38%', from: 0.12, to: 0.9, d: 'M50 200C94 158 8 126 52 84S26 34 56 0' },
+  { left: '56%', from: 0.04, to: 0.8, d: 'M50 200C14 164 88 118 48 80S80 28 46 0' },
+];
+---
+
+<div class={cn('relative aspect-square', className)} data-scene={scene} data-follow={follow}>
+  <div class="absolute inset-0 overflow-clip rounded-full">
+    <div class="absolute inset-0" data-push>
+      <Photo src={src} alt={alt} sizes={sizes} priority={priority} class="size-full object-cover" />
+
+      {scene === 'pour' && (
+        <svg viewBox="0 0 511 511" class="absolute inset-0 size-full" fill="none" stroke-linecap="round" aria-hidden="true" data-extra>
+          <defs>
+            {/* Turns flat shapes into thick sauce: parts melt together, get a rounded body and a wet shine. */}
+            {[{ id: 'sauce', soft: 3.6 }, { id: 'sauce-fine', soft: 1.8 }].map(({ id, soft }) => (
+              <filter id={id} filterUnits="userSpaceOnUse" x="-20" y="-20" width="560" height="700" color-interpolation-filters="sRGB">
+                <feGaussianBlur in="SourceGraphic" stdDeviation={soft} result="soft" />
+                <feColorMatrix in="soft" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 16 -6.5" result="melt" />
+                <feGaussianBlur in="melt" stdDeviation={soft} result="body" />
+                <feDiffuseLighting in="body" surfaceScale="5" diffuseConstant="1.2" lighting-color="#fff" result="shade">
+                  <feDistantLight azimuth="235" elevation="58" />
+                </feDiffuseLighting>
+                <feComposite in="melt" in2="shade" operator="arithmetic" k1="1" result="round" />
+                <feSpecularLighting in="body" surfaceScale="6" specularConstant="0.95" specularExponent="42" lighting-color="#fff" result="light">
+                  <feDistantLight azimuth="235" elevation="52" />
+                </feSpecularLighting>
+                <feComposite in="light" in2="melt" operator="in" result="shine" />
+                <feMerge><feMergeNode in="round" /><feMergeNode in="shine" /></feMerge>
+                <feComposite in2="melt" operator="in" />
+              </filter>
+            ))}
+          </defs>
+          <g data-draw style={at(0.03, 0.6)}>
+            <path d={drizzle} pathLength="1" stroke-width="8" class="stroke-neutral-950/40" transform="translate(2 5)" />
+          </g>
+          <g filter="url(#sauce-fine)">
+            <g data-draw style={at(0.03, 0.6)}>
+              <path d={drizzle} pathLength="1" stroke-width="7" data-sauce />
+            </g>
+            {turns.map(({ x, y, r, moment }) => (
+              <ellipse cx={x} cy={y} rx={r} ry={r * 0.8} data-pool data-sauce="drop" style={at(+(0.03 + moment * 0.57).toFixed(3), +(0.13 + moment * 0.57).toFixed(3))} />
+            ))}
+            <g data-stream style={at(0.03, 0.6, `offset-path:path('${drizzle}')`)}>
+              <path d="M0 0V-560" stroke-width="8" data-sauce />
+              <circle r="7" data-sauce="drop" />
+            </g>
+          </g>
+        </svg>
+      )}
+
+      {scene === 'lift' && (
+        <div class="absolute inset-0" data-extra>
+          <Image src={plate} alt="" loading="eager" class="absolute top-[38.4%] left-[45.7%] w-[48%] max-w-none" />
+          <div class="absolute inset-0 bg-neutral-950" data-dim style={at(0.45, 1)} />
+        </div>
+      )}
+
+      {scene === 'rain' && (
+        <svg viewBox="0 0 604 604" class="absolute inset-0 size-full" aria-hidden="true" data-extra>
+          {roe.map((egg) => (
+            <g data-fall style={at(egg.from, egg.to)}>
+              <ellipse cx={egg.x + 1} cy={egg.y + egg.r * 0.8} rx={egg.r} ry={egg.r * 0.6} class="fill-neutral-950/35" />
+              <circle cx={egg.x} cy={egg.y} r={egg.r} class="fill-salmon-500" />
+              <circle cx={egg.x - egg.r * 0.3} cy={egg.y - egg.r * 0.35} r={egg.r * 0.32} class="fill-salmon-200" />
+            </g>
+          ))}
+        </svg>
+      )}
+
+      {(scene === 'rain' || scene === 'steam') && <div data-gloss data-extra style={at(0.35, 1)} />}
+    </div>
+  </div>
+
+  {scene === 'pour' && (
+    <svg viewBox="0 0 511 511" overflow="visible" class="pointer-events-none absolute inset-0 size-full" fill="none" stroke-linecap="round" aria-hidden="true" data-extra>
+      <g filter="url(#sauce)">
+        {/* Wells up on the edge of the plate and spreads both ways. */}
+        <g data-draw style={at(0.44, 0.72)}>
+          <path d="M300 516C272 520 240 508 204 513" pathLength="1" stroke-width="20" data-sauce />
+          <path d="M300 516C330 508 364 496 398 470" pathLength="1" stroke-width="18" data-sauce />
+        </g>
+        {drips.map((drip) => (
+          <g style={at(drip.from, drip.to, `--drop:${-drip.length}px`)}>
+            <g data-draw>
+              <path d={`M${drip.x} ${drip.y}v${drip.length}`} pathLength="1" stroke-width={drip.width} data-sauce />
+            </g>
+            <ellipse cx={drip.x} cy={drip.y + drip.length} rx={drip.width * 0.8} ry={drip.width * 1.05} data-bulb data-sauce="drop" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  )}
+
+  {scene === 'lift' && (
+    <div class="pointer-events-none absolute inset-0 origin-[70%_55%]" data-lift data-extra style={at(0.46, 1)}>
+      <svg viewBox="0 0 500 500" overflow="visible" class="absolute inset-0 size-full" aria-hidden="true" data-stick="back" style={at(0, 0.42)}>
+        <path d="M296 252 299 260 742 78 734 54Z" class="fill-neutral-950" />
+        <path d="M640 92 646 118 666 109 659 84Z" class="fill-tamago-400" />
+        <path d="M330 238 720 66" stroke-width="2.5" class="stroke-neutral-600" />
+      </svg>
+      <Image src={salmon} alt="" loading="eager" class="absolute top-[38.4%] left-[45.7%] w-[48%] max-w-none" />
+      <svg viewBox="0 0 500 500" overflow="visible" class="absolute inset-0 size-full" aria-hidden="true" data-stick="front" style={at(0.06, 0.46)}>
+        <path d="M272 303 276 311 760 160 752 134Z" class="fill-neutral-950" />
+        <path d="M650 168 657 193 678 187 670 161Z" class="fill-tamago-400" />
+        <path d="M310 290 740 147" stroke-width="2.5" class="stroke-neutral-600" />
+      </svg>
+    </div>
+  )}
+
+  {scene === 'steam' && (
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true" data-extra>
+      {wisps.map((wisp) => (
+        <div class="absolute -top-[22%] h-[85%] w-[30%]" data-steam style={at(wisp.from, wisp.to, `left:${wisp.left}`)}>
+          <svg viewBox="0 0 100 200" preserveAspectRatio="none" overflow="visible" class="size-full blur-[10px]" fill="none">
+            <path d={wisp.d} stroke-width="20" stroke-linecap="round" class="stroke-neutral-50" />
+          </svg>
+        </div>
+      ))}
+    </div>
+  )}
+</div>

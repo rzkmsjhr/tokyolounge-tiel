@@ -1,6 +1,8 @@
 ---
 import Header from '../components/organisms/Header.astro';
 import Footer from '../components/organisms/Footer.astro';
+import MobileActionBar from '../components/organisms/MobileActionBar.astro';
+import ReservationDialog from '../components/organisms/ReservationDialog.astro';
 import AiAssistantBar from '../components/organisms/AiAssistantBar.astro';
 import Analytics from '../components/organisms/Analytics.astro';
 import SeoHead, { type SeoProps } from '../components/organisms/SeoHead.astro';
@@ -16,10 +18,10 @@ interface Props extends Partial<SeoProps> {
 }
 
 const {
-  title = 'Standard Agency Framework | Astro + Keystatic',
-  description = 'Production-ready agency standardization framework built with Astro, Keystatic CMS, Tailwind CSS, and Gemini AI Copilot.',
+  title = 'Tokyo Lounge Tiel',
+  description = 'All you can eat sushi & grill in Tiel.',
   pageSlug,
-  language = 'en',
+  language = 'nl',
   ...seo
 } = Astro.props;
 
@@ -27,7 +29,7 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
 ---
 
 <!doctype html>
-<html lang={language} class="scroll-smooth">
+<html lang={language} class="bg-neutral-950">
   <head>
     <meta charset="UTF-8" />
     <Analytics />
@@ -42,16 +44,19 @@ const showAi = isAiCopilotEnabled() && !!pageSlug;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap"
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-screen flex flex-col">
+  <body class="flex min-h-screen flex-col">
+    <a href="#inhoud" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-tamago-400 focus:px-5 focus:py-3 focus:font-bold focus:text-neutral-950">Naar de inhoud</a>
     <Header />
-    <main class="flex-grow">
+    <main id="inhoud" class="grow">
       <slot />
     </main>
     <Footer />
+    <MobileActionBar />
+    <ReservationDialog />
     {showAi && <AiAssistantBar pageSlug={pageSlug} />}
   </body>
 </html>

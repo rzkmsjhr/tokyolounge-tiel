@@ -1,0 +1,47 @@
+---
+/**
+ * Every price is a plate, and the plates shrink with the guest: the size carries
+ * the information (adults, then children by age). A plain list for screen readers.
+ */
+import Heading from '../atoms/Heading.astro';
+import RiseText from '../atoms/RiseText.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+
+interface Props {
+  heading: string;
+  description?: string;
+  items?: readonly { label: string; detail?: string; price: string }[];
+  note?: string;
+}
+
+const { heading, description, items = [], note } = Astro.props;
+
+const plates = [
+  { size: 'size-41 sm:size-64', price: 'text-2xl sm:text-4xl', color: 'bg-brand-600 text-neutral-50 border-brand-700' },
+  { size: 'size-41 sm:size-64', price: 'text-2xl sm:text-4xl', color: 'bg-neutral-950 text-neutral-50 border-neutral-700' },
+  { size: 'size-38 sm:size-52', price: 'text-xl sm:text-3xl', color: 'bg-blossom-300 text-neutral-950 border-blossom-200' },
+  { size: 'size-35 sm:size-46', price: 'text-xl sm:text-3xl', color: 'bg-blossom-300 text-neutral-950 border-blossom-200' },
+  { size: 'size-32 sm:size-40', price: 'text-xl sm:text-2xl', color: 'bg-blossom-300 text-neutral-950 border-blossom-200' },
+];
+const plate = (i: number) => plates[Math.min(i, plates.length - 1)]!;
+---
+
+<Section id="prijzen" class="overflow-x-clip">
+  <div class="grid gap-6 lg:grid-cols-12 lg:items-end">
+    <Heading class="lg:col-span-7"><RiseText text={heading} /></Heading>
+    {description && <Text size="lead" class="lg:col-span-5" data-serve>{description}</Text>}
+  </div>
+
+  <ul class="mt-12 flex flex-wrap items-end justify-center gap-3 sm:gap-4 lg:mt-16 xl:justify-between">
+    {items.map((item, i) => (
+      <li data-plate style={`--i:${i}`} class={`grid shrink-0 place-content-center rounded-full border-[0.4rem] p-2 sm:border-[0.75rem] sm:p-4 text-center ${plate(i).size} ${plate(i).color}`}>
+        <span class="font-black">{item.label}</span>
+        <span class={`my-1 font-display leading-none whitespace-nowrap ${plate(i).price}`}>{item.price}</span>
+        <span class="mx-auto max-w-30 text-sm leading-tight sm:max-w-40 sm:leading-snug font-bold text-balance">{item.detail}</span>
+      </li>
+    ))}
+  </ul>
+
+  {note && <Text tone="muted" class="mt-12 max-w-2xl">{note}</Text>}
+</Section>

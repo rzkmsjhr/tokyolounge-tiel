@@ -19,6 +19,7 @@
  * request would still carry the original names. The integration checks this and
  * skips itself otherwise (e.g. staging builds with ENABLE_AI_COPILOT=true).
  */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -160,8 +161,12 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
         const rewriteCss = (text: string, file: string) => transformCssPostcss(text, file, map, { sourcemap: false }).transformed;
         let before = 0;
         let after = 0;
+        // The build named the CSS files before this step, and class names differ per build, so a
+        // browser could pair a cached stylesheet with new HTML. The version makes the URL follow the content.
+        const versions = new Map<string, string>();
         for (const [file, text] of css) {
           const next = rewriteCss(text, file);
+          versions.set(path.basename(file), createHash('sha256').update(next).digest('hex').slice(0, 8));
           before += text.length;
           after += next.length;
           fs.writeFileSync(file, next);
@@ -169,7 +174,11 @@ export default function obfuscateClasses(opts: ObfuscateClassesOptions): AstroIn
         for (const [file, page] of html) {
           const next = eachPart(
             page,
-            (markup) => transformHtml(markup, file, map, { sourcemap: false }).transformed,
+            (markup) =>
+              transformHtml(markup, file, map, { sourcemap: false }).transformed.replace(
+                /(href="[^"?]*\/)([^"\/?]+\.css)"/g,
+                (link, base, name) => (versions.has(name) ? `${base}${name}?v=${versions.get(name)}"` : link),
+              ),
             (style) => rewriteCss(style, file),
             () => {},
           );

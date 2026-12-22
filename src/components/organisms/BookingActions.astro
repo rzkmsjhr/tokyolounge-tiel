@@ -1,0 +1,41 @@
+---
+/**
+ * Organism: the two buttons this site exists for, "Reserveren" and "Online bestellen".
+ * Links and labels come from the CMS settings, so they are the same everywhere.
+ *
+ * Without JavaScript the reserve button opens the booking page in a new tab. With it,
+ * ReservationDialog opens the same page in a dialog (it listens for data-reserve).
+ */
+import Button, { type ButtonVariant } from '../atoms/Button.astro';
+import { getNavigation, getSiteSettings } from '../../lib/keystatic';
+import { cn } from '../../lib/cn';
+
+interface Props {
+  show?: 'both' | 'reserve' | 'order';
+  size?: 'sm' | 'md' | 'lg';
+  orderVariant?: ButtonVariant;
+  /** Both buttons share the full width equally. */
+  fill?: boolean;
+  class?: string;
+}
+
+const { show = 'both', size = 'md', orderVariant = 'primary', fill = false, class: className } = Astro.props;
+
+const [settings, navigation] = await Promise.all([getSiteSettings(), getNavigation()]);
+const reserveUrl = settings?.reservationUrl;
+const orderUrl = settings?.orderUrl;
+const grow = fill && 'flex-1 px-3';
+---
+
+<div class={cn('flex flex-wrap gap-3', className)}>
+  {show !== 'order' && reserveUrl && (
+    <Button href={reserveUrl} variant="accent" size={size} class={cn(grow)} target="_blank" rel="noopener" data-reserve>
+      {navigation?.reserveLabel || 'Reserveren'}
+    </Button>
+  )}
+  {show !== 'reserve' && orderUrl && (
+    <Button href={orderUrl} variant={orderVariant} size={size} class={cn(grow)} target="_blank" rel="noopener">
+      {navigation?.orderLabel || 'Online bestellen'}
+    </Button>
+  )}
+</div>

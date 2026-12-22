@@ -1,0 +1,56 @@
+---
+/** The room itself: the blossom tree fills the width, two details hang over its edge. */
+import Heading from '../atoms/Heading.astro';
+import Photo from '../atoms/Photo.astro';
+import RiseText from '../atoms/RiseText.astro';
+import Text from '../atoms/Text.astro';
+import Container from '../atoms/Container.astro';
+
+interface Props {
+  heading: string;
+  description?: string;
+  photo?: string | null;
+  photoAlt?: string;
+  detailPhoto?: string | null;
+  detailPhotoAlt?: string;
+  thirdPhoto?: string | null;
+  thirdPhotoAlt?: string;
+}
+
+const { heading, description, photo, photoAlt = '', detailPhoto, detailPhotoAlt = '', thirdPhoto, thirdPhotoAlt = '' } = Astro.props;
+
+/** Petals from the blossom tree: [left %, start height %, size in rem, drift in rem, turn in degrees]. */
+const petals = [[6, 4, 1.4, 9, 300], [15, 26, 1, -6, -260], [24, 0, 1.7, 7, 420], [33, 34, 1.1, 10, -340], [41, 10, 1.3, -8, 380], [50, 22, 0.9, 6, 280], [58, 2, 1.6, -9, -400], [66, 30, 1.2, 8, 320], [74, 8, 1, -7, 360], [82, 20, 1.5, -10, -300], [90, 0, 1.2, -6, 400], [96, 32, 1, -9, -280]];
+---
+
+<section id="restaurant" class="relative overflow-clip bg-neutral-950 text-neutral-50">
+  <div class="overflow-clip" data-window>
+    <Photo src={photo} alt={photoAlt} sizes="100vw" class="h-[62svh] min-h-80 w-full object-cover object-[50%_92%] lg:h-[80svh]" />
+  </div>
+  <div class="pointer-events-none absolute inset-0 z-20" aria-hidden="true" data-extra>
+    {petals.map(([left, top, size, drift, turn], i) => (
+      <span
+        class={`absolute rounded-[100%_0_100%_0] ${i % 3 ? 'bg-blossom-300' : 'bg-blossom-400'}`}
+        data-petal
+        style={`left:${left}%;top:${top}%;width:${size}rem;height:${size}rem;--drift:${drift}rem;--turn:${turn}deg`}
+      />
+    ))}
+  </div>
+
+
+  <Container class="relative grid gap-x-10 gap-y-6 pt-10 pb-20 lg:grid-cols-12 lg:pt-14 lg:pb-28">
+    <Heading size="2xl" tone="inverse" class="text-[min(7.6vw,6rem)] lg:col-span-12"><RiseText text={heading} /></Heading>
+    <div class="lg:col-span-6">
+      {description && <Text size="lead" tone="inverse" class="max-w-[42ch]" data-serve>{description}</Text>}
+    </div>
+
+    <div class="mt-4 grid max-w-lg grid-cols-5 items-center lg:col-span-5 lg:col-start-8">
+      <div class="col-span-3 col-start-1 row-start-1" data-settle style="--settle-from:-10deg">
+        <Photo src={thirdPhoto} alt={thirdPhotoAlt} sizes="(min-width: 1024px) 300px, 60vw" class="aspect-[3/4] w-full -rotate-3 object-cover" />
+      </div>
+      <div class="relative z-10 col-span-3 col-start-3 row-start-1 self-end" data-settle style="--settle-from:12deg">
+        <Photo src={detailPhoto} alt={detailPhotoAlt} sizes="(min-width: 1024px) 300px, 60vw" class="aspect-square w-full rounded-full object-cover object-[52%_50%]" />
+      </div>
+    </div>
+  </Container>
+</section>

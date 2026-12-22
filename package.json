@@ -8,6 +8,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs",
+    "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
+    "deploy": "npm run build:cloudflare && wrangler deploy",
     "check": "astro check",
     "hooks:install": "git config core.hooksPath .githooks",
     "preview": "astro preview",
@@ -43,6 +46,7 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "schema-dts": "^2.1.0",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.176.2"
   }
 }

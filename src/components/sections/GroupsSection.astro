@@ -1,0 +1,114 @@
+---
+/**
+ * 160 maki, one per seat. The slider fills as many seats as the group needs, which shows
+ * the size of the place better than a sentence, and prepares the email with that number.
+ */
+import Button from '../atoms/Button.astro';
+import Heading from '../atoms/Heading.astro';
+import Photo from '../atoms/Photo.astro';
+import RiseText from '../atoms/RiseText.astro';
+import Section from '../atoms/Section.astro';
+import Text from '../atoms/Text.astro';
+import { getSiteSettings } from '../../lib/keystatic';
+
+interface Props {
+  figure?: string;
+  heading: string;
+  description?: string;
+  sliderLabel?: string;
+  emailLabel?: string;
+  photo?: string | null;
+  photoAlt?: string;
+}
+
+const { figure, heading, description, sliderLabel, emailLabel, photo, photoAlt = '' } = Astro.props;
+const settings = await getSiteSettings();
+const email = settings?.contactEmail ?? '';
+const phone = settings?.contactPhone ?? '';
+
+const SEATS = 160;
+const START = 24;
+const mailto = (n: number) => `mailto:${email}?subject=${encodeURIComponent(`Groepsreservering voor ${n} personen`)}`;
+---
+
+<Section id="groepen" tone="blossom" scallop>
+  <div class="grid gap-10 lg:grid-cols-12 lg:gap-16">
+    <div class="lg:col-span-6">
+      <h2>
+        {figure && <Heading as="span" size="display" class="block text-[30vw] sm:text-[22vw] lg:text-[13.5vw] xl:text-[11rem]"><RiseText text={figure} by="letter" />{' '}</Heading>}
+        <Heading as="span" size="xl" class="mt-2 block"><RiseText text={heading} /></Heading>
+      </h2>
+      {description && <Text size="lead" tone="default" class="mt-6 max-w-[42ch]" data-serve>{description}</Text>}
+      <div class="mt-10 overflow-clip" data-window="corner">
+        <Photo src={photo} alt={photoAlt} sizes="(min-width: 1024px) 560px, 92vw" class="aspect-[3/2] lg:aspect-[2/1] w-full object-cover" />
+      </div>
+    </div>
+
+    <div class="flex flex-col lg:col-span-6 lg:justify-center" data-group-planner data-mailto={mailto(0)} style={`--n:${START}`}>
+      <label for="groepsgrootte" class="font-display text-2xl sm:text-3xl">{sliderLabel}</label>
+      <div class="mt-4 flex items-center gap-5">
+        <input
+          id="groepsgrootte"
+          type="range"
+          min="2"
+          max={SEATS}
+          value={START}
+          autocomplete="off"
+          aria-valuetext={`${START} personen`}
+          class="h-11 min-w-0 flex-1 accent-neutral-950"
+        />
+        <output for="groepsgrootte" class="w-26 shrink-0 text-right font-display text-4xl sm:w-34 sm:text-5xl">{START}</output>
+      </div>
+
+      <div class="mt-6 grid grid-cols-16 gap-1 sm:gap-1.5" aria-hidden="true" data-seats>
+        {Array.from({ length: SEATS }, (_, i) => (
+          <span class="relative aspect-square rounded-full bg-blossom-200">
+            <span
+              class="absolute inset-0 grid place-items-center rounded-full border-[0.2rem] border-neutral-950 bg-neutral-50 sm:border-4"
+              style={`opacity:clamp(0,var(--n) - ${i},1)`}
+            >
+              <span class="size-2/5 rounded-full bg-brand-600"></span>
+            </span>
+          </span>
+        ))}
+      </div>
+
+      <Text tone="default" class="mt-6 font-bold" data-advice>
+        Voor groepen vanaf 11 personen stemmen we het graag even met u af.
+      </Text>
+      <div class="mt-5 flex flex-wrap items-center gap-3">
+        <Button href={mailto(START)} size="lg" data-mail>{emailLabel || 'Mail uw groepsaanvraag'}</Button>
+        <Button href={`tel:${phone.replace(/\D/g, '')}`} variant="secondary" size="lg">Bel {phone}</Button>
+      </div>
+    </div>
+  </div>
+</Section>
+
+<script>
+  /** The online agenda takes parties of up to 10. Larger groups go by email or phone. */
+  const ONLINE_MAX = 10;
+
+  for (const planner of document.querySelectorAll<HTMLElement>('[data-group-planner]')) {
+    const slider = planner.querySelector('input')!;
+    const output = planner.querySelector('output')!;
+    const mail = planner.querySelector<HTMLAnchorElement>('[data-mail]')!;
+    const advice = planner.querySelector<HTMLElement>('[data-advice]')!;
+
+    const update = () => {
+      const n = slider.valueAsNumber;
+      planner.style.setProperty('--n', String(n));
+      output.textContent = String(n);
+      slider.setAttribute('aria-valuetext', `${n} personen`);
+      mail.href = (planner.dataset.mailto ?? '').replace('%20voor%200%20', `%20voor%20${n}%20`);
+      advice.textContent =
+        n <= ONLINE_MAX
+          ? `Met ${n} personen kunt u direct online een tafel reserveren.`
+          : 'Voor groepen vanaf 11 personen stemmen we het graag even met u af.';
+    };
+    slider.addEventListener('input', () => {
+      planner.dataset.used = '';
+      update();
+    });
+    update();
+  }
+</script>

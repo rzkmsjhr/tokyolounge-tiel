@@ -1,0 +1,8 @@
+---
+/** Organism: on phones, booking and ordering stay within thumb reach on every screen. */
+import BookingActions from './BookingActions.astro';
+---
+
+<div class="sticky bottom-0 z-30 bg-neutral-950 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
+  <BookingActions orderVariant="inverse" fill class="flex-nowrap gap-2" />
+</div>

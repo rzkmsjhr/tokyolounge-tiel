@@ -1,0 +1,75 @@
+---
+/**
+ * Organism: the Hisight booking widget in a native dialog. The iframe loads only after
+ * a visitor asks for it, so no third party is contacted on page load.
+ * PUBLIC_RESERVATION_EMBED=false turns it off; the buttons then open Hisight in a new tab.
+ */
+import { PUBLIC_RESERVATION_EMBED } from 'astro:env/client';
+import { getSiteSettings } from '../../lib/keystatic';
+
+const settings = await getSiteSettings();
+const url = settings?.reservationUrl;
+const phone = settings?.contactPhone ?? '';
+---
+
+{PUBLIC_RESERVATION_EMBED && url && (
+  <dialog
+    id="reserveren"
+    closedby="any"
+    aria-labelledby="reserveren-titel"
+    class="m-auto w-[min(26rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-neutral-50 text-neutral-950 backdrop:overflow-hidden backdrop:bg-neutral-950/75 backdrop:overscroll-contain overscroll-contain"
+  >
+    <div class="flex items-center justify-between gap-4 bg-tamago-400 py-2 pr-2 pl-5">
+      <p id="reserveren-titel" class="font-display text-xl">Tafel reserveren</p>
+      <button
+        type="button"
+        data-close
+        aria-label="Sluiten"
+        class="grid size-11 place-items-center rounded-full hover:bg-neutral-950 hover:text-neutral-50 active:bg-neutral-800"
+      >
+        <svg viewBox="0 0 24 24" class="size-6" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+    <div class="relative h-[37.5rem] max-h-[70dvh]">
+      <p class="absolute inset-x-0 top-1/3 px-8 text-center font-bold" data-loading role="status">De agenda wordt geladen.</p>
+      <iframe data-src={url} title="Reserveren bij Tokyo Lounge" width="416" height="600" class="relative size-full border-0"></iframe>
+    </div>
+    <p class="px-5 py-4 text-sm">
+      Lukt het niet?{' '}
+      <a href={url} target="_blank" rel="noopener" class="font-bold underline underline-offset-4">Open de agenda in een nieuw tabblad</a>{' '}
+      of bel <a href={`tel:${phone.replace(/\D/g, '')}`} class="font-bold whitespace-nowrap underline underline-offset-4">{phone}</a>.
+    </p>
+  </dialog>
+)}
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#reserveren');
+  const frame = dialog?.querySelector('iframe');
+
+  if (dialog && frame) {
+    document.addEventListener('click', (event) => {
+      const link = (event.target as Element).closest('[data-reserve]');
+      // Leave "open in new tab" clicks to the browser.
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      if (!frame.src) {
+        frame.addEventListener('load', () => dialog.querySelector('[data-loading]')?.remove(), { once: true });
+        frame.src = frame.dataset.src ?? '';
+      }
+      dialog.showModal();
+    });
+
+    dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
+
+    // Safari has no closedby yet: close on a click outside the dialog's box.
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const box = dialog.getBoundingClientRect();
+        const inside =
+          event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+        if (!inside) dialog.close();
+      });
+    }
+  }
+</script>

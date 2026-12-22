@@ -14,17 +14,17 @@ import { cn, cva, type VariantProps } from '../../lib/cn';
 export const headingVariants = cva('', {
   variants: {
     size: {
-      display: 'text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]',
-      '2xl': 'text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight',
-      xl: 'text-3xl sm:text-4xl font-extrabold tracking-tight',
-      lg: 'text-2xl sm:text-3xl font-extrabold tracking-tight',
-      md: 'text-xl font-bold',
+      display: 'font-display uppercase text-[min(14.2vw,9.75rem)] leading-none',
+      '2xl': 'font-display uppercase text-[clamp(2.75rem,10.5vw,8rem)] leading-none',
+      xl: 'font-display text-[clamp(2rem,5.2vw,4rem)] leading-[1.14] text-balance',
+      lg: 'font-display text-2xl sm:text-3xl leading-tight text-balance',
+      md: 'text-xl font-black',
       sm: 'text-lg font-bold leading-snug',
       xs: 'text-base font-bold',
     },
     tone: {
-      default: 'text-neutral-900',
-      inverse: 'text-white',
+      default: 'text-neutral-950',
+      inverse: 'text-neutral-50',
       inherit: '',
     },
   },

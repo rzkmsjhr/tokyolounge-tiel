@@ -1,7 +1,7 @@
 # AI Coding Agent Instructions & Architecture Guide
 
 ## Project Overview
-This repository is an agency standard starter for client websites using **Astro 7 (static output, Node adapter for on-demand routes)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude, chosen with `AI_PROVIDER`).
+This repository is the website of **Tokyo Lounge**, an all you can eat sushi & grill restaurant in Tiel. It started from the agency starter and uses **Astro 7 (static output, Node adapter for on-demand routes)**, **Keystatic CMS (Git-backed)**, **Tailwind CSS v4**, and an **AI Copilot** (Google Gemini or Anthropic Claude, chosen with `AI_PROVIDER`).
 
 ---
 
@@ -14,6 +14,8 @@ npm run build                  # Production build verification (@astrojs/node)
 npm run check                  # Type check (astro check); CI runs it with the build
 npm run hooks:install          # Turn on the gitleaks pre-commit secret scan (once per clone)
 npm run preview                # Preview production build locally
+npm run preview:cloudflare     # Live build in Cloudflare's local runtime (port 8787)
+npm run deploy                 # Publish to Cloudflare Workers. Only when a developer asks for it
 npm run make:section <name>    # Scaffold a new modular section component + print schema integrations
 npm run reset:blank            # Wipe agency demo content & reset to blank canvas
 npm run ai:prompt "<prompt>"   # Prompt the AI provider to reorder/modify content and layout
@@ -55,8 +57,10 @@ npm run ai:list                # List all pages and their active sections
    - Content pages (`index.astro`, `[...slug].astro`) are prerendered at build time from `src/content/pages/*.json`. Content changes on production go live on the next build.
    - Only routes that must run per request opt out with `export const prerender = false` (`/api/*`, Keystatic's injected `/keystatic` and `/api/keystatic`). Do not add `prerender = false` to content pages.
    - When `ENABLE_AI_COPILOT="true"` at build time (staging), the content pages are switched to on-demand rendering automatically so Copilot/Keystatic edits show without a rebuild.
+   - The live site runs on Cloudflare Workers as static files only (`npm run build:cloudflare`, `docs/DEPLOY_CLOUDFLARE.md`). On-demand routes don't exist there, so nothing a visitor needs may depend on one.
 
 7. **Blog** (full guide in `docs/BLOG.md`):
+   - Switched off for this site: its routes sit in `src/pages/_blog/` (Astro ignores `_` folders). Rename the folder to `blog`, and add the blog pages back to `CONTENT_ROUTES` in `astro.config.mjs`, to turn it on.
    - Posts are `src/content/posts/<slug>.mdoc` (Keystatic collection `posts`, schema in `src/lib/cms/blog-schema.ts`). Read them only through `src/lib/blog.ts`, which applies the draft and sort rules.
    - Drafts must never reach a production build, the sitemap, RSS, or llms.txt.
 
@@ -68,7 +72,7 @@ npm run ai:list                # List all pages and their active sections
    - Components are split into `atoms/` → `molecules/` → `organisms/` and `sections/`. A level imports only from the levels below it.
    - Build sections from atoms and molecules (`Section`, `SectionHeader`, `Card`, `Heading`, `Text`, `Button`, `Badge`…). Don't hand-write button, heading, or card styles in a section. Add a variant to the atom instead.
    - Variants are defined with `cva()` and classes joined with `cn()` (tailwind-merge), both from `src/lib/cn.ts`. A component's `class` prop goes last in `cn()` so it wins conflicts.
-   - Colors come from tokens only: `neutral-*`, `brand-*`, `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
+   - Colors come from tokens only: `neutral-*`, `brand-*`, `blossom-*`, `tamago-*`, `salmon-*` and `wasabi-*` (inside `SushiArt` and `FoodScene` only), `success-*`, `warning-*`, `danger-*`, `white`, `black`. The default Tailwind palette (`slate`, `indigo`…) is disabled and generates no CSS.
    - One `<h1>` per page and no skipped heading levels. Header, footer, and widget titles are `<p>`, not headings.
    - Keep purposeful typography, real contrast, concrete copy, and clean whitespace. Avoid generic AI placeholder copy.
    - Production builds rename Tailwind classes with `tailwindcss-obfuscator`, after rendering (`src/integrations/obfuscate-classes.ts`). Don't switch to its Vite plugin: it renames classes before `cn()` merges them. Never select elements by Tailwind class in CSS or JS. Use `id` or `data-*` attributes.
@@ -94,10 +98,14 @@ npm run ai:list                # List all pages and their active sections
    - The section schemas live once, in `src/lib/ai/prompt.ts`. Replies with unknown section types are rejected before anything is written.
    - Copilot endpoints are `/api/ai/prompt` and `/api/ai/undo`.
 
-13. **Docs Location**:
+13. **Restaurant Facts**:
+   - Opening hours, address, phone, and the reservation and order links live once, in `src/content/settings/site.json` (Keystatic: Restaurantgegevens). Read hours through `src/lib/hours.ts`. Never hard-code them in a section.
+   - The Hisight calendar is embedded only by `organisms/ReservationDialog.astro` and allowed in the CSP by `PUBLIC_RESERVATION_EMBED`.
+
+14. **Docs Location**:
    - All long-form docs live in `docs/` (index: `docs/README.md`). The repo root keeps only `README.md`, `AGENTS.md`, and `DESIGN.md`.
 
-14. **Git Commits**:
+15. **Git Commits**:
    - Never commit on your own. Only commit when a developer explicitly asks for it in the current request. Finishing a task, a phase, or a passing build is not a request to commit.
    - The same applies to `git push`, opening PRs, amending, and rebasing.
    - Commit messages carry no `Co-Authored-By:` trailer and no other AI attribution line (no "Generated with…"). The developer who asked for the commit is the author.

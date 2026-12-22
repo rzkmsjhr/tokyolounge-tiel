@@ -10,11 +10,13 @@ import type {
   FAQPage,
   Graph,
   Organization,
+  Restaurant,
   Thing,
   WebPage,
   WebSite,
   WithContext,
 } from 'schema-dts';
+import { isOpenDay, type DayHours } from '../hours';
 
 /**
  * Serialize JSON-LD so it can be embedded in an HTML <script> safely.
@@ -89,6 +91,43 @@ export function organizationNode(input: OrganizationInput): Organization {
     ...(input.telephone && { telephone: input.telephone }),
     ...(input.sameAs?.length && { sameAs: input.sameAs }),
   };
+}
+
+export interface RestaurantInput extends OrganizationInput {
+  image?: string;
+  street: string;
+  postalCode: string;
+  city: string;
+  menu?: string;
+  reservationUrl?: string;
+  mapsUrl?: string;
+  hours: DayHours[];
+}
+
+/** The restaurant is the site's Organization node, with address, hours and booking link. */
+export function restaurantNode(input: RestaurantInput): Restaurant {
+  return {
+    ...(organizationNode(input) as object),
+    '@type': 'Restaurant',
+    servesCuisine: ['Sushi', 'Japans', 'Aziatisch'],
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: input.street,
+      postalCode: input.postalCode,
+      addressLocality: input.city,
+      addressCountry: 'NL',
+    },
+    openingHoursSpecification: input.hours.filter(isOpenDay).map((h) => ({
+      '@type': 'OpeningHoursSpecification' as const,
+      dayOfWeek: `https://schema.org/${h.day.charAt(0).toUpperCase()}${h.day.slice(1)}` as 'https://schema.org/Monday',
+      opens: h.opens,
+      closes: h.closes,
+    })),
+    ...(input.image && { image: input.image }),
+    ...(input.menu && { hasMenu: input.menu }),
+    ...(input.mapsUrl && { hasMap: input.mapsUrl }),
+    ...(input.reservationUrl && { acceptsReservations: input.reservationUrl }),
+  } as Restaurant;
 }
 
 export function websiteNode(input: { url: string; name: string; language?: string }): WebSite {

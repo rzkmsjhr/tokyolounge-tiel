@@ -1,192 +1,163 @@
 {
-  "title": "Standard Agency — Digital Systems & Product Engineering",
-  "description": "Production-grade web architecture, design systems, and modular Keystatic CMS solutions engineered for ambitious teams.",
+  "title": "Tokyo Lounge Tiel | All you can eat sushi & grill",
+  "description": "Onbeperkt sushi, grill en wok in Tiel voor één vaste prijs. Reserveer een tafel, neem een grote groep mee (160+ plaatsen) of bestel online om af te halen.",
+  "seo": {
+    "schemaType": "WebPage",
+    "ogImage": "",
+    "noindex": false,
+    "faqs": []
+  },
   "sections": [
     {
       "discriminant": "hero",
       "value": {
-        "kicker": "Digital Product Studio",
-        "title": "Crafting resilient digital platforms for ambitious teams",
-        "highlightWord": "with precision & speed.",
-        "subtitle": "We engineer high-performance web architecture, custom design systems, and Git-backed Keystatic CMS workflows with zero bloated dependencies.",
-        "layout": "split-right",
-        "badgeText": "Agency Standard v1.0",
-        "primaryCtaText": "Start a Project",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "View Client Work",
-        "secondaryCtaLink": "#work",
-        "featuredMetricNumber": "99.8%",
-        "featuredMetricLabel": "On-time delivery and Core Web Vitals score"
+        "title": "Nog een\nrondje?",
+        "subtitle": "All you can eat sushi & grill in Tiel. U betaalt één vaste prijs en bestelt elke ronde waar u trek in hebt.",
+        "photo": "src/assets/images/dragon-roll.jpg",
+        "photoAlt": "Dragon roll met avocado, garnaal en tobiko op een schaal",
+        "priceLabel": "Onbeperkt eten vanaf",
+        "price": "€ 38,95"
       }
     },
     {
-      "discriminant": "stats",
+      "discriminant": "ticker",
       "value": {
-        "heading": "Engineered for speed, built for reliability",
-        "subtitle": "Every framework decision is measured against real performance benchmarks.",
-        "layout": "dark",
         "items": [
-          {
-            "value": "< 0.6s",
-            "label": "Largest Contentful Paint",
-            "detail": "Measured on real mobile devices"
-          },
-          {
-            "value": "0",
-            "label": "External Database Overhead",
-            "detail": "Git-backed Keystatic architecture"
-          },
-          {
-            "value": "100%",
-            "label": "Type Safety",
-            "detail": "End-to-end TypeScript integration"
-          },
-          {
-            "value": "14 Days",
-            "label": "Standard Sprint Turnaround",
-            "detail": "From architecture spec to production"
-          }
+          "Nigiri",
+          "Gunkan",
+          "Dragon roll",
+          "Teppanyaki",
+          "Yakitori",
+          "Tempura",
+          "Sashimi",
+          "Pokebowl",
+          "Gyoza",
+          "Wok"
         ]
       }
     },
     {
-      "discriminant": "services",
+      "discriminant": "menuPanels",
       "value": {
-        "tagline": "Core Offerings",
-        "heading": "Specialized web engineering for scaling businesses",
-        "description": "We replace complex legacy CMS monoliths with lightweight, high-converting Astro and Keystatic architectures.",
-        "layout": "grid-3",
+        "heading": "Meer dan 100 gerechten. Begin maar ergens.",
+        "description": "Van nigiri zalm tot lamskotelet van de bakplaat. Dit is een greep uit de kaart.",
         "items": [
           {
-            "title": "Astro & Static Architecture",
-            "summary": "Lightweight, ultra-fast sites with island hydration, partial prerendering, and optimal SEO scoring.",
-            "tag": "Core Web",
-            "deliverables": "Astro 7, Island hydration, 100/100 Lighthouse target"
+            "name": "Nigiri",
+            "japanese": "握り寿司",
+            "description": "Een kussentje rijst met een plak vis, ei of avocado erop. Eén hap, volgende.",
+            "dishes": "Sake (zalm)\nMaguro (tonijn)\nEbi (garnaal)\nUnagi (paling)\nTamago (omelet)\nAvocado",
+            "photo": "src/assets/images/nigiri.jpg",
+            "photoAlt": "Drie nigiri met garnaal, tonijn en zalm op een wit schaaltje",
+            "art": "nigiri",
+            "tone": "blossom"
           },
           {
-            "title": "Keystatic CMS Standardization",
-            "summary": "Structured block-based content management that lives directly inside your Git repository without DB overhead.",
-            "tag": "Content Ops",
-            "deliverables": "Custom Keystatic schema, visual block builder, GitHub sync"
+            "name": "Rolls",
+            "japanese": "巻き寿司",
+            "description": "Van California Roll tot een zoete roll met Oreo. Ja, echt.",
+            "dishes": "Tokyo Lounge Roll\nDragon Roll\nRainbow Roll\nMango Salmon Roll\nWagyu Roll\nOreo Roll",
+            "photo": "src/assets/images/uramaki.jpg",
+            "photoAlt": "Rolls met tobiko en teriyakisaus op een leistenen bord",
+            "art": "california",
+            "tone": "tamago"
           },
           {
-            "title": "Gemini AI Copilot Automation",
-            "summary": "AI workflows that allow your marketing team to prompt layout adjustments, new pages, and content updates safely.",
-            "tag": "AI Workflows",
-            "deliverables": "Google Gemini 2.5 SDK, CLI assistant, prompt API endpoint"
+            "name": "Grill",
+            "japanese": "鉄板焼き",
+            "description": "Vlees, vis en groente, heet van de teppanyaki-plaat.",
+            "dishes": "Yakitori (kipspiesjes)\nOssenhaas met knoflook\nLamskotelet met zoete saus\nGamba’s met wasabimayo\nZalmfilet met soja\nGyoza",
+            "photo": "",
+            "photoAlt": "",
+            "art": "yakitori",
+            "tone": "brand"
+          },
+          {
+            "name": "Wok",
+            "japanese": "炒め物",
+            "description": "Heet, snel en knapperig. Lekker voor als u even genoeg rijst hebt gehad.",
+            "dishes": "Ossenhaas met oestersaus\nKip met 7 kruiden\nKip met zoet-pikante saus\nGamba’s met 7 kruiden\nPangafilet met 7 kruiden\nUdon yaki",
+            "photo": "src/assets/images/wok.jpg",
+            "photoAlt": "Wokgerecht met rundvlees, paprika en broccoli op een wit bord",
+            "art": "",
+            "tone": "inverse"
           }
-        ]
+        ],
+        "menuLabel": "Bekijk de hele menukaart",
+        "menuFile": "/menu/menukaart-tokyo-lounge.jpg"
       }
     },
     {
-      "discriminant": "caseStudies",
+      "discriminant": "prices",
       "value": {
-        "tagline": "Proven Delivery",
-        "heading": "Selected client outcomes",
-        "subtitle": "Tangible business results delivered through standardized web architecture.",
+        "heading": "Eén vaste prijs. Onbeperkt eten.",
+        "description": "U bestelt per ronde op de tablet aan tafel, in kleine porties. Het dessertbuffet hoort erbij.",
         "items": [
           {
-            "client": "Veloce Fleet Logistics",
-            "title": "Global fleet telemetry portal and client tracking interface",
-            "category": "Web Application",
-            "outcome": "Reduced dispatch latency by 44% with zero downtime across 12 countries",
-            "link": "#"
+            "label": "Volwassenen",
+            "detail": "Dinsdag t/m donderdag",
+            "price": "€ 38,95"
           },
           {
-            "client": "Nordic FinTech Group",
-            "title": "Institutional compliance portal and multi-region marketing hub",
-            "category": "Financial Infrastructure",
-            "outcome": "Migrated from monolithic WordPress to Astro, cutting page weight by 82%",
-            "link": "#"
+            "label": "Volwassenen",
+            "detail": "Vrijdag t/m zondag en feestdagen",
+            "price": "€ 40,95"
           },
           {
-            "client": "Kroma Private Equity",
-            "title": "Portfolio performance analytics and real-time reporting dashboard",
-            "category": "Design System",
-            "outcome": "Adopted by 12 portfolio companies in under 90 days with uniform brand parity",
-            "link": "#"
+            "label": "Kinderen",
+            "detail": "8 t/m 11 jaar",
+            "price": "€ 19,95"
           },
           {
-            "client": "Aether Health Systems",
-            "title": "Secure patient portal and provider communication engine",
-            "category": "Healthcare IT",
-            "outcome": "Accelerated load times by 65% while maintaining strict HIPAA compliance protocols",
-            "link": "#"
+            "label": "Kinderen",
+            "detail": "5 t/m 7 jaar",
+            "price": "€ 13,95"
+          },
+          {
+            "label": "Kinderen",
+            "detail": "2 t/m 4 jaar",
+            "price": "€ 7,95"
           }
-        ]
+        ],
+        "note": "Maximaal 3 gerechten per persoon per ronde. Voor wat u laat staan rekenen we € 1 per sushi en € 2 per warm gerecht. Met Kerst gelden andere prijzen."
       }
     },
     {
-      "discriminant": "testimonials",
+      "discriminant": "restaurant",
       "value": {
-        "tagline": "Client Trust",
-        "heading": "What engineering and product leaders say",
-        "items": [
-          {
-            "quote": "Standard Agency delivered our entire marketing platform and Keystatic CMS in two sprints. Our content editors publish daily without touching Git or contacting an engineer.",
-            "author": "Elena Rostova",
-            "role": "VP of Product",
-            "company": "Veloce Logistics"
-          },
-          {
-            "quote": "The cleanest TypeScript and Astro codebase we have seen from an external partner. The Gemini prompt tools made post-launch copy and layout iteration almost instantaneous.",
-            "author": "Marcus Lindqvist",
-            "role": "Chief Technology Officer",
-            "company": "Nordic FinTech"
-          }
-        ]
+        "heading": "Eten onder de kersenbloesem",
+        "description": "Binnen staat een bloesemboom die altijd in bloei is. Daaromheen: ronde banken, lange tafels en een straatje uit het oude Japan op de muur.",
+        "photo": "src/assets/images/bloesem.jpg",
+        "photoAlt": "Grote roze bloesemboom in het restaurant, naast de muur met het logo van Tokyo Lounge",
+        "detailPhoto": "src/assets/images/spiegel.jpg",
+        "detailPhotoAlt": "Ronde gouden spiegel met daarin de gedekte tafels en rieten lampen",
+        "thirdPhoto": "src/assets/images/kyoto.jpg",
+        "thirdPhotoAlt": "Lange tafel met rode bank onder een muurfoto van een oude Japanse straat"
       }
     },
     {
-      "discriminant": "pricing",
+      "discriminant": "groups",
       "value": {
-        "tagline": "Predictable Engagements",
-        "heading": "Transparent scopes with zero surprise hourly fees",
-        "subtitle": "Choose between focused two-week sprints, full-scale platform engineering, or inline micro-scopes.",
-        "items": [
-          {
-            "name": "Sprint Framework",
-            "price": "$6,500",
-            "period": "/ two-week sprint",
-            "description": "Fast-track marketing site launch, landing page system, and Keystatic CMS setup.",
-            "isPopular": false,
-            "featuresList": "Full Astro 7 architecture\nCustom Keystatic block builder\nGemini copilot integration\nCore Web Vitals guarantee\n2-week turnaround",
-            "ctaLabel": "Book a Sprint",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Full Platform Build",
-            "price": "$18,000",
-            "period": "/ fixed engagement",
-            "description": "Comprehensive digital platform with bespoke UI design system, content modeling, and AI workflows.",
-            "isPopular": true,
-            "featuresList": "Dedicated lead engineer & designer\nComplete bespoke UI & layout system\nAdvanced Keystatic workflows\nCustom Gemini AI prompt workflows\n30-day post-launch warranty",
-            "ctaLabel": "Start Platform Engagement",
-            "ctaLink": "#contact"
-          },
-          {
-            "name": "Enterprise Retainer",
-            "price": "$12,000",
-            "period": "/ month",
-            "description": "Ongoing dedicated engineering team for continuous architecture iteration, security, and scaling.",
-            "isPopular": false,
-            "featuresList": "Dedicated engineering squad\nPriority 4-hour SLA response\nContinuous performance audits\nAdvanced multi-region edge deployment\nCustom AI copilot training",
-            "ctaLabel": "Secure Retainer",
-            "ctaLink": "#contact"
-          }
-        ]
+        "figure": "160+",
+        "heading": "plekken. Neem iedereen mee.",
+        "description": "Bedrijfsuitje, verjaardag of de hele familie: met meer dan 160 zitplaatsen zijn grote groepen van harte welkom.",
+        "sliderLabel": "Met hoeveel personen komt u?",
+        "emailLabel": "Mail uw groepsaanvraag",
+        "photo": "src/assets/images/ronde-banken.jpg",
+        "photoAlt": "Ronde banken om grote tafels, met een muur vol bloesem en een Japanse tempel"
       }
     },
     {
-      "discriminant": "ctaBanner",
+      "discriminant": "takeaway",
       "value": {
-        "heading": "Wawan ganteng punya mazada 2",
-        "subtitle": "Get in touch with our engineering team for an architecture walkthrough, or launch the Keystatic Admin to start editing content right now.",
-        "primaryCtaText": "Schedule Technical Review",
-        "primaryCtaLink": "#contact",
-        "secondaryCtaText": "Explore Keystatic Admin",
-        "secondaryCtaLink": "/keystatic",
-        "position": "dark-panel"
+        "heading": "Liever thuis op de bank?",
+        "description": "Bestel online en haal uw sushi, grill en wok af aan de Kleibergsestraat."
+      }
+    },
+    {
+      "discriminant": "visit",
+      "value": {
+        "heading": "Maandag rust. De rest van de week sushi."
       }
     }
   ]

@@ -18,6 +18,25 @@ const repoOwner = getEnvVar('KEYSTATIC_REPO_OWNER');
 const repoName = getEnvVar('KEYSTATIC_REPO_NAME');
 const cloudProject = getEnvVar('KEYSTATIC_CLOUD_PROJECT');
 
+/** Picks a photo that is already in the project. Add new ones to src/assets/images/. */
+const photoField = (label: string) => fields.pathReference({ label, pattern: 'src/assets/images/*' });
+
+const dayOptions = [
+  { label: 'Maandag', value: 'monday' },
+  { label: 'Dinsdag', value: 'tuesday' },
+  { label: 'Woensdag', value: 'wednesday' },
+  { label: 'Donderdag', value: 'thursday' },
+  { label: 'Vrijdag', value: 'friday' },
+  { label: 'Zaterdag', value: 'saturday' },
+  { label: 'Zondag', value: 'sunday' },
+] as const;
+
+const timeField = (label: string) =>
+  fields.text({
+    label,
+    validation: { pattern: { regex: /^$|^([01]\d|2[0-3]):[0-5]\d$/, message: 'Schrijf de tijd als 16:30, of laat leeg.' } },
+  });
+
 export default config({
   storage:
     storageMode === 'github' && repoOwner && repoName
@@ -85,229 +104,154 @@ export default config({
         sections: fields.blocks(
           {
             hero: {
-              label: 'Hero Section',
+              label: 'Hero',
               schema: fields.object({
-                kicker: fields.text({ label: 'Kicker / Eyebrow' }),
-                title: fields.text({ label: 'Headline', validation: { isRequired: true } }),
-                highlightWord: fields.text({ label: 'Accent Phrase' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Variant',
-                  options: [
-                    { label: 'Split Content (Text Left, Visual Right)', value: 'split-right' },
-                    { label: 'Split Content (Visual Left, Text Right)', value: 'split-left' },
-                    { label: 'Centered Hero', value: 'centered' },
-                    { label: 'Minimal Editorial', value: 'minimal' },
-                  ],
-                  defaultValue: 'split-right',
+                title: fields.text({
+                  label: 'Kop',
+                  description: 'Eén of twee korte regels. Elke letter O wordt een stuk sushi.',
+                  multiline: true,
+                  validation: { isRequired: true },
                 }),
-                badgeText: fields.text({ label: 'Badge Text' }),
-                primaryCtaText: fields.text({ label: 'Primary CTA Text' }),
-                primaryCtaLink: fields.text({ label: 'Primary CTA Link' }),
-                secondaryCtaText: fields.text({ label: 'Secondary CTA Text' }),
-                secondaryCtaLink: fields.text({ label: 'Secondary CTA Link' }),
-                featuredMetricNumber: fields.text({ label: 'Key Metric Number (e.g. 99.4%)' }),
-                featuredMetricLabel: fields.text({ label: 'Key Metric Label' }),
+                subtitle: fields.text({ label: 'Tekst onder de kop', multiline: true }),
+                photo: photoField('Ronde foto'),
+                photoAlt: fields.text({ label: 'Beschrijving van de foto' }),
+                priceLabel: fields.text({ label: 'Tekst boven de prijs' }),
+                price: fields.text({ label: 'Prijs' }),
               }),
             },
-            services: {
-              label: 'Services Section',
+            ticker: {
+              label: 'Strook met gerechten',
               schema: fields.object({
-                tagline: fields.text({ label: 'Section Tagline' }),
-                heading: fields.text({ label: 'Section Heading', validation: { isRequired: true } }),
-                description: fields.text({ label: 'Description', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Style',
-                  options: [
-                    { label: '3-Column Grid', value: 'grid-3' },
-                    { label: '2-Column Large Cards', value: 'grid-2' },
-                    { label: 'Stacked List with Deliverables', value: 'stacked' },
-                  ],
-                  defaultValue: 'grid-3',
+                items: fields.array(fields.text({ label: 'Gerecht' }), {
+                  label: 'Gerechten',
+                  itemLabel: (props) => props.value || 'Gerecht',
                 }),
-                items: fields.array(
-                  fields.object({
-                    title: fields.text({ label: 'Service Title' }),
-                    summary: fields.text({ label: 'Summary', multiline: true }),
-                    tag: fields.text({ label: 'Category Tag' }),
-                    deliverables: fields.text({ label: 'Deliverables (comma-separated)' }),
-                  }),
-                  {
-                    label: 'Service Offerings',
-                    itemLabel: (props) => props.fields.title.value || 'Service Item',
-                  }
-                ),
               }),
             },
-            features: {
-              label: 'Features / Capabilities',
+            menuPanels: {
+              label: 'Menu in vlakken',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                description: fields.text({ label: 'Description', multiline: true }),
-                columns: fields.select({
-                  label: 'Columns',
-                  options: [
-                    { label: '2 Columns', value: '2' },
-                    { label: '3 Columns', value: '3' },
-                    { label: '4 Columns', value: '4' },
-                  ],
-                  defaultValue: '3',
-                }),
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
                 items: fields.array(
                   fields.object({
-                    title: fields.text({ label: 'Title' }),
-                    description: fields.text({ label: 'Description', multiline: true }),
-                    badge: fields.text({ label: 'Optional Badge' }),
+                    name: fields.text({ label: 'Naam (kort, wordt heel groot)' }),
+                    japanese: fields.text({ label: 'Japanse naam (versiering)' }),
+                    description: fields.text({ label: 'Tekst', multiline: true }),
+                    dishes: fields.text({ label: 'Gerechten (één per regel)', multiline: true }),
+                    photo: photoField('Foto'),
+                    photoAlt: fields.text({ label: 'Beschrijving van de foto' }),
+                    art: fields.select({
+                      label: 'Tekening',
+                      options: [
+                        { label: 'Geen', value: '' },
+                        { label: 'Nigiri', value: 'nigiri' },
+                        { label: 'Tamago', value: 'tamago' },
+                        { label: 'Gunkan', value: 'gunkan' },
+                        { label: 'California roll', value: 'california' },
+                        { label: 'Maki zalm', value: 'maki-zalm' },
+                        { label: 'Maki komkommer', value: 'maki-komkommer' },
+                        { label: 'Maki tonijn', value: 'maki-tonijn' },
+                        { label: 'Yakitori', value: 'yakitori' },
+                      ],
+                      defaultValue: '',
+                    }),
+                    tone: fields.select({
+                      label: 'Kleur',
+                      options: [
+                        { label: 'Roze', value: 'blossom' },
+                        { label: 'Geel', value: 'tamago' },
+                        { label: 'Rood', value: 'brand' },
+                        { label: 'Zwart', value: 'inverse' },
+                      ],
+                      defaultValue: 'blossom',
+                    }),
                   }),
-                  {
-                    label: 'Features List',
-                    itemLabel: (props) => props.fields.title.value || 'Feature',
-                  }
+                  { label: 'Vlakken', itemLabel: (props) => props.fields.name.value || 'Vlak' }
                 ),
+                menuLabel: fields.text({ label: 'Knop naar de menukaart' }),
+                menuFile: fields.text({ label: 'Menukaart (pad)', description: 'Bijvoorbeeld /menu/menukaart-tokyo-lounge.jpg' }),
               }),
             },
-            stats: {
-              label: 'Stats / Key Metrics',
+            prices: {
+              label: 'Prijzen',
               schema: fields.object({
-                heading: fields.text({ label: 'Section Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Style Variant',
-                  options: [
-                    { label: 'Dark Surface Contrast', value: 'dark' },
-                    { label: 'Bordered Clean Grid', value: 'bordered' },
-                    { label: 'Minimal Flow', value: 'clean' },
-                  ],
-                  defaultValue: 'bordered',
-                }),
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
                 items: fields.array(
                   fields.object({
-                    value: fields.text({ label: 'Value (e.g. 4.2x)' }),
-                    label: fields.text({ label: 'Metric Name' }),
-                    detail: fields.text({ label: 'Context / Note' }),
+                    label: fields.text({ label: 'Voor wie' }),
+                    detail: fields.text({ label: 'Dagen of leeftijd' }),
+                    price: fields.text({ label: 'Prijs' }),
                   }),
                   {
-                    label: 'Metrics',
-                    itemLabel: (props) => `${props.fields.value.value}: ${props.fields.label.value}`,
+                    label: 'Prijzen (van hoog naar laag)',
+                    itemLabel: (props) => `${props.fields.price.value} ${props.fields.detail.value}`,
                   }
                 ),
+                note: fields.text({ label: 'Voorwaarden', multiline: true }),
               }),
             },
-            caseStudies: {
-              label: 'Case Studies / Work',
+            restaurant: {
+              label: 'Het restaurant',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                items: fields.array(
-                  fields.object({
-                    client: fields.text({ label: 'Client Name' }),
-                    title: fields.text({ label: 'Project Headline' }),
-                    category: fields.text({ label: 'Category' }),
-                    outcome: fields.text({ label: 'Measurable Outcome' }),
-                    link: fields.text({ label: 'Link URL' }),
-                  }),
-                  {
-                    label: 'Projects',
-                    itemLabel: (props) => `${props.fields.client.value} - ${props.fields.title.value}`,
-                  }
-                ),
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
+                photo: photoField('Grote foto'),
+                photoAlt: fields.text({ label: 'Beschrijving grote foto' }),
+                detailPhoto: photoField('Ronde foto'),
+                detailPhotoAlt: fields.text({ label: 'Beschrijving ronde foto' }),
+                thirdPhoto: photoField('Derde foto'),
+                thirdPhotoAlt: fields.text({ label: 'Beschrijving derde foto' }),
               }),
             },
-            testimonials: {
-              label: 'Testimonials',
+            groups: {
+              label: 'Groepen',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                items: fields.array(
-                  fields.object({
-                    quote: fields.text({ label: 'Quote', multiline: true }),
-                    author: fields.text({ label: 'Author Name' }),
-                    role: fields.text({ label: 'Role' }),
-                    company: fields.text({ label: 'Company' }),
-                  }),
-                  {
-                    label: 'Client Quotes',
-                    itemLabel: (props) => `${props.fields.author.value} (${props.fields.company.value})`,
-                  }
-                ),
+                figure: fields.text({ label: 'Groot getal' }),
+                heading: fields.text({ label: 'Kop na het getal', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
+                sliderLabel: fields.text({ label: 'Vraag bij de schuif' }),
+                emailLabel: fields.text({ label: 'Tekst op de mailknop' }),
+                photo: photoField('Foto'),
+                photoAlt: fields.text({ label: 'Beschrijving van de foto' }),
               }),
             },
-            pricing: {
-              label: 'Pricing & Packages',
+            takeaway: {
+              label: 'Afhalen',
               schema: fields.object({
-                tagline: fields.text({ label: 'Tagline' }),
-                heading: fields.text({ label: 'Heading' }),
-                subtitle: fields.text({ label: 'Subtitle', multiline: true }),
-                layout: fields.select({
-                  label: 'Layout Style',
-                  options: [
-                    { label: 'Auto (Adapts to items count)', value: 'auto' },
-                    { label: '3-Column Inline Row', value: 'grid-3' },
-                    { label: 'Compact Inline Row', value: 'inline-compact' },
-                    { label: '2-Column Wide Cards', value: 'grid-2' },
-                  ],
-                  defaultValue: 'auto',
-                }),
-                items: fields.array(
-                  fields.object({
-                    name: fields.text({ label: 'Package Name' }),
-                    price: fields.text({ label: 'Price' }),
-                    period: fields.text({ label: 'Billing Period' }),
-                    description: fields.text({ label: 'Description', multiline: true }),
-                    isPopular: fields.checkbox({ label: 'Highlight as Featured' }),
-                    featuresList: fields.text({ label: 'Features (one per line)', multiline: true }),
-                    ctaLabel: fields.text({ label: 'CTA Button Text' }),
-                    ctaLink: fields.text({ label: 'CTA Link' }),
-                  }),
-                  {
-                    label: 'Plans',
-                    itemLabel: (props) => props.fields.name.value || 'Plan',
-                  }
-                ),
+                heading: fields.text({ label: 'Kop', validation: { isRequired: true } }),
+                description: fields.text({ label: 'Tekst', multiline: true }),
               }),
             },
-            ctaBanner: {
-              label: 'CTA Banner',
+            visit: {
+              label: 'Openingstijden en contact',
               schema: fields.object({
-                heading: fields.text({ label: 'Headline' }),
-                subtitle: fields.text({ label: 'Supporting Pitch', multiline: true }),
-                primaryCtaText: fields.text({ label: 'Primary Button Text' }),
-                primaryCtaLink: fields.text({ label: 'Primary Button Link' }),
-                secondaryCtaText: fields.text({ label: 'Secondary Button Text' }),
-                secondaryCtaLink: fields.text({ label: 'Secondary Button Link' }),
-                position: fields.select({
-                  label: 'Style / Position',
-                  options: [
-                    { label: 'Dark High-Impact Panel', value: 'dark-panel' },
-                    { label: 'Centered Boxed', value: 'centered' },
-                    { label: 'Split Row', value: 'split' },
-                  ],
-                  defaultValue: 'dark-panel',
+                heading: fields.text({
+                  label: 'Kop',
+                  description: 'De tijden en het adres zelf staan bij Restaurantgegevens.',
+                  validation: { isRequired: true },
                 }),
               }),
             },
             richText: {
-              label: 'Rich Text / Content Block',
+              label: 'Tekstblok',
               schema: fields.object({
-                title: fields.text({ label: 'Block Title' }),
-                body: fields.text({ label: 'Body Content (Markdown or Text)', multiline: true }),
+                title: fields.text({ label: 'Kop' }),
+                body: fields.text({ label: 'Tekst', multiline: true }),
                 layoutWidth: fields.select({
-                  label: 'Container Width',
+                  label: 'Breedte',
                   options: [
-                    { label: 'Standard Prose (65ch)', value: 'prose' },
-                    { label: 'Wide Container', value: 'wide' },
-                    { label: 'Full Width', value: 'full' },
+                    { label: 'Smal (leestekst)', value: 'prose' },
+                    { label: 'Breed', value: 'wide' },
+                    { label: 'Volle breedte', value: 'full' },
                   ],
                   defaultValue: 'prose',
                 }),
               }),
             },
           },
-          {
-            label: 'Page Layout Sections (Drag to re-order)',
-          }
+          { label: 'Onderdelen van de pagina (sleep om te verplaatsen)' }
         ),
       },
     }),
@@ -315,18 +259,46 @@ export default config({
   },
   singletons: {
     siteSettings: singleton({
-      label: 'Site & Agency Settings',
+      label: 'Restaurantgegevens',
       path: 'src/content/settings/site',
       format: { data: 'json' },
       schema: {
-        agencyName: fields.text({ label: 'Agency Name', defaultValue: 'Standard Agency' }),
-        tagline: fields.text({
-          label: 'Tagline',
-          defaultValue: 'Digital systems and bespoke product engineering.',
+        agencyName: fields.text({ label: 'Naam van het restaurant', defaultValue: 'Tokyo Lounge' }),
+        tagline: fields.text({ label: 'Slogan' }),
+        contactEmail: fields.text({ label: 'E-mailadres' }),
+        contactPhone: fields.text({ label: 'Telefoon' }),
+        location: fields.text({ label: 'Adres op één regel' }),
+        street: fields.text({ label: 'Straat en huisnummer' }),
+        postalCode: fields.text({ label: 'Postcode' }),
+        city: fields.text({ label: 'Plaats' }),
+        mapsUrl: fields.url({ label: 'Link naar Google Maps' }),
+        reservationUrl: fields.url({
+          label: 'Link voor reserveren (Hisight)',
+          description: 'Alle knoppen "Reserveren" gebruiken deze link.',
         }),
-        contactEmail: fields.text({ label: 'Contact Email', defaultValue: 'hello@standardagency.dev' }),
-        contactPhone: fields.text({ label: 'Phone', defaultValue: '+1 (555) 234-5678' }),
-        location: fields.text({ label: 'Office Location', defaultValue: 'San Francisco & Remote' }),
+        orderUrl: fields.url({
+          label: 'Link voor online bestellen',
+          description: 'Alle knoppen "Online bestellen" gebruiken deze link.',
+        }),
+        openingHours: fields.array(
+          fields.object({
+            day: fields.select({ label: 'Dag', options: dayOptions, defaultValue: 'monday' }),
+            opens: timeField('Open vanaf (leeg = gesloten)'),
+            closes: timeField('Open tot (leeg = gesloten)'),
+          }),
+          {
+            label: 'Openingstijden',
+            itemLabel: (props) => {
+              const label = dayOptions.find((d) => d.value === props.fields.day.value)?.label ?? 'Dag';
+              const { opens, closes } = props.fields;
+              return `${label}: ${opens.value ? `${opens.value} tot ${closes.value}` : 'gesloten'}`;
+            },
+          }
+        ),
+        closedNote: fields.text({ label: 'Opmerking bij de gesloten dag' }),
+        kitchenNote: fields.text({ label: 'Opmerking over de keuken' }),
+        phoneNote: fields.text({ label: 'Opmerking over telefonisch contact' }),
+        kvk: fields.text({ label: 'KvK-nummer' }),
         siteDescription: fields.text({
           label: 'Site Description',
           description: 'One or two sentences about the business. Used in llms.txt and Organization structured data.',
@@ -390,17 +362,15 @@ export default config({
             itemLabel: (props) => props.fields.label.value || 'Link',
           }
         ),
-        ctaButton: fields.object(
-          {
-            label: fields.text({ label: 'CTA Label', defaultValue: 'Start a Project' }),
-            href: fields.text({ label: 'CTA URL', defaultValue: '#contact' }),
-          },
-          { label: 'Header CTA Button' }
-        ),
-        footerNotice: fields.text({
-          label: 'Footer Copyright & Notice',
-          defaultValue: '© 2026 Standard Agency Framework. Built for speed and craftsmanship.',
+        reserveLabel: fields.text({ label: 'Tekst op de reserveerknop', defaultValue: 'Reserveren' }),
+        orderLabel: fields.text({ label: 'Tekst op de bestelknop', defaultValue: 'Online bestellen' }),
+        footerTitle: fields.text({
+          label: 'Afsluiter: grote woorden onderaan',
+          description: 'Kort, het liefst met een O: elke O wordt een stuk sushi.',
+          defaultValue: 'Tot zo!',
         }),
+        footerText: fields.text({ label: 'Afsluiter: zin eronder' }),
+        footerNotice: fields.text({ label: 'Tekst onderaan de pagina' }),
       },
     }),
   },
