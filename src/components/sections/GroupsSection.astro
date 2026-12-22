@@ -1,8 +1,8 @@
 ---
 /**
- * One maki per guest, up to a dozen. The slider fills them, and a larger group types its number.
- * Up to 10 guests can book in the online agenda, so the button opens it. Larger groups get an
- * email with the number.
+ * One maki per guest, up to a dozen. The slider or a click fills them, and a larger group
+ * types its number. Up to 10 guests can book in the online agenda, so the button opens it.
+ * Larger groups get an email with the number.
  */
 import Button from '../atoms/Button.astro';
 import Heading from '../atoms/Heading.astro';
@@ -29,6 +29,8 @@ const reserveUrl = settings?.reservationUrl;
 const email = settings?.contactEmail ?? '';
 const phone = settings?.contactPhone ?? '';
 
+/** The online agenda starts at 2, so the first circle means 2 as well. */
+const MIN = 2;
 /** Where the slider ends. The number field takes larger groups. */
 const MAX = 12;
 const START = 8;
@@ -54,7 +56,7 @@ const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering 
       <div class="mt-4 flex items-center gap-5">
         <input
           type="range"
-          min="2"
+          min={MIN}
           max={MAX}
           value={START}
           autocomplete="off"
@@ -73,13 +75,20 @@ const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering 
         />
       </div>
 
-      <div class="mt-6 grid grid-cols-6 gap-2 sm:gap-3" aria-hidden="true" data-seats>
+      {/* The slider does the same for the keyboard, so these are not twelve more tab stops. */}
+      <div class="mt-6 grid grid-cols-6 gap-1 min-[22rem]:gap-2 sm:gap-3" data-seats>
         {Array.from({ length: MAX }, (_, i) => (
-          <span class="relative aspect-square rounded-full bg-blossom-200">
+          <button
+            type="button"
+            tabindex="-1"
+            class="relative aspect-square cursor-pointer rounded-full bg-blossom-200 transition-[scale] hover:scale-108 hover:bg-neutral-50 active:scale-95"
+            aria-label={`${Math.max(i + 1, MIN)} personen`}
+            value={Math.max(i + 1, MIN)}
+          >
             <span class="absolute inset-0" style={`opacity:clamp(0,var(--n) - ${i},1)`}>
               <SushiArt name={art[i % art.length]!} class="size-full" />
             </span>
-          </span>
+          </button>
         ))}
       </div>
 
@@ -132,6 +141,12 @@ const mailto = `mailto:${email}?subject=${encodeURIComponent('Groepsreservering 
     slider.addEventListener('input', () => {
       field.value = slider.value;
       show(slider.valueAsNumber);
+    });
+    planner.querySelector('[data-seats]')!.addEventListener('click', (event) => {
+      const seat = (event.target as Element).closest('button');
+      if (!seat) return;
+      field.value = seat.value;
+      show(Number(seat.value));
     });
     field.addEventListener('input', () => {
       field.value = field.value.replace(/\D/g, '');
